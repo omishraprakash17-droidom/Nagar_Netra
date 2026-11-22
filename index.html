@@ -38,6 +38,12 @@
     .status { background:#123326; border:1px solid var(--ok); overflow-wrap:anywhere; }
     .error { color:#fecaca; background:#451a1a; padding:12px; border-radius:9px; margin-top:12px; }
     .review-warning { margin-top:12px; padding:12px; border:1px solid #d97706; background:#422006; color:#ffedd5; border-radius:9px; }
+    .mismatch-warning { margin-top:12px; padding:14px; border:1px solid var(--bad); background:#3b1720; color:#fee2e2; border-radius:10px; }
+    .question-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:14px 0; }
+    .question-grid label { display:block; color:var(--muted); font-size:14px; }
+    .question-grid input,.question-grid select { margin-top:6px; }
+    .summary-card { margin:14px 0; padding:16px; border:1px solid #3b5278; border-radius:12px; background:#101a30; }
+    .summary-card p { margin:7px 0; }
     @media(max-width:600px) { body { padding:12px; } }
   </style>
 </head>
@@ -94,6 +100,14 @@
         <p>Model confidence: <strong id="resConf"></strong></p>
         <p id="predictionDetail" class="muted"></p>
         <div id="manualReview" class="review-warning hidden" role="alert"></div>
+        <div id="categoryMismatch" class="mismatch-warning hidden" role="alert">
+          <strong>⚠️ Category mismatch detected</strong>
+          <p id="mismatchMessage"></p>
+          <div class="row">
+            <button id="switchCategoryBtn" type="button">Use AI-suggested category</button>
+            <button id="retakeImageBtn" class="secondary" type="button">Upload another image</button>
+          </div>
+        </div>
       </div>
       <div class="row" style="margin-top:16px"><button class="secondary" data-nav="1">Back</button><button id="toReview" data-nav="3" disabled>Continue to review</button></div>
     </div>
@@ -104,7 +118,28 @@
       <h2>Review your report</h2>
       <p id="reviewCategory"></p><p id="reviewLocation" class="muted"></p><p id="reviewConfidence" class="muted"></p>
       <p class="muted">Construction or compliance concerns require human verification. The model does not determine legal violations.</p>
-      <div class="row"><button class="secondary" data-nav="2">Back</button><button data-nav="4">Continue to submit</button></div>
+      <h3>Tell us a little more about the issue</h3>
+      <p class="muted">These answers help the reviewing department understand the situation. You can leave non-essential details blank.</p>
+      <div class="question-grid">
+        <label>How long has this issue been present?
+          <select id="issueDuration"><option value="">Select an answer</option><option>Just noticed</option><option>1–7 days</option><option>1–4 weeks</option><option>More than a month</option><option>Not sure</option></select>
+        </label>
+        <label>Does this issue create an immediate safety risk?
+          <select id="safetyRisk"><option value="">Select an answer</option><option>Yes</option><option>No</option><option>Not sure</option></select>
+        </label>
+        <label>Can you describe the issue or its impact?
+          <input id="issueDescription" maxlength="500" placeholder="e.g. vehicles swerve to avoid the pothole">
+        </label>
+        <label>Is the issue blocking a road, footpath or entrance?
+          <select id="accessImpact"><option value="">Select an answer</option><option>Yes</option><option>No</option><option>Partially</option><option>Not applicable / Not sure</option></select>
+        </label>
+      </div>
+      <div class="summary-card" id="reportSummary">
+        <h3>📋 Report summary</h3>
+        <p id="summaryCategory"></p><p id="summaryLocation"></p><p id="summaryConfidence"></p>
+        <p id="summaryDuration"></p><p id="summaryRisk"></p><p id="summaryImpact"></p><p id="summaryDescription"></p>
+      </div>
+      <div class="row"><button class="secondary" data-nav="2">Back</button><button id="continueToApplication" data-nav="4">Confirm details & continue</button></div>
     </div>
   </section>
 
@@ -155,7 +190,8 @@ async function apiFetch(path, options = {}) {
 
 const STATE = {
   category: null, landmark: "", lat: 21.1938, lng: 81.3509, areaName: "",
-  aiData: null, currentStep: 0, complaintSubmitted: false
+  aiData: null, currentStep: 0, complaintSubmitted: false,
+  incidentDetails: {}
 };
 const $ = id => document.getElementById(id);
 
@@ -164,8 +200,9 @@ function goStep(n) {
   if (n > STATE.currentStep + 1) return;
   if (n >= 1 && !STATE.category) return;
   if (n >= 3 && !STATE.aiData) return;
+  if (n === 3 || n === 4) updateReportSummary();
   if (n === 4) {
-    $("reviewCategory").textContent = `Category: ${STATE.aiData.category}`;
+    $("reviewCategory").textContent = `Category: ${STATE.aiData.category.replaceAll("_", " ")}`;
     $("reviewLocation").textContent = `Location: ${STATE.lat.toFixed(5)}, ${STATE.lng.toFixed(5)} · ${STATE.landmark || "No landmark supplied"}`;
     $("reviewConfidence").textContent = `Model confidence: ${STATE.aiData.confidence}%`;
   }
@@ -186,6 +223,31 @@ document.querySelectorAll(".step-chip").forEach(chip => {
 document.querySelectorAll("[data-nav]").forEach(button => {
   button.addEventListener("click", () => goStep(Number(button.dataset.nav)));
 });
+function collectIncidentDetails() {
+  STATE.incidentDetails = {
+    issue_duration: $("issueDuration").value,
+    immediate_safety_risk: $("safetyRisk").value,
+    access_impact: $("accessImpact").value,
+    description: $("issueDescription").value.trim()
+  };
+  return STATE.incidentDetails;
+}
+function updateReportSummary() {
+  if (!STATE.aiData) return;
+  const d = collectIncidentDetails();
+  $("summaryCategory").textContent = `Category: ${STATE.aiData.category.replaceAll("_", " ")}`;
+  $("summaryLocation").textContent = `Location: ${STATE.lat.toFixed(5)}, ${STATE.lng.toFixed(5)} · ${STATE.landmark || "No landmark supplied"}`;
+  $("summaryConfidence").textContent = `AI confidence: ${STATE.aiData.confidence}%`;
+  $("summaryDuration").textContent = `Issue duration: ${d.issue_duration || "Not provided"}`;
+  $("summaryRisk").textContent = `Immediate safety risk: ${d.immediate_safety_risk || "Not provided"}`;
+  $("summaryImpact").textContent = `Access impact: ${d.access_impact || "Not provided"}`;
+  $("summaryDescription").textContent = `Additional details: ${d.description || "Not provided"}`;
+}
+["issueDuration", "safetyRisk", "accessImpact", "issueDescription"].forEach(id => {
+  $(id).addEventListener("input", updateReportSummary);
+  $(id).addEventListener("change", updateReportSummary);
+});
+
 document.querySelectorAll(".cat-card").forEach(card => {
   card.addEventListener("click", () => {
     STATE.category = card.dataset.cat;
@@ -272,7 +334,16 @@ async function handleImage(file) {
   try {
     const data = await apiFetch("/api/analyze", {method: "POST", body: form});
     STATE.aiData = data;
-    $("resCategory").textContent = data.category.replaceAll("_", " ").toUpperCase();
+    const mismatchBox = $("categoryMismatch");
+    if (data.category_mismatch) {
+      $("mismatchMessage").textContent = data.mismatch_message;
+      mismatchBox.classList.remove("hidden");
+      $("toReview").disabled = true;
+    } else {
+      mismatchBox.classList.add("hidden");
+      $("toReview").disabled = false;
+    }
+    $("resCategory").textContent = data.predicted_category.replaceAll("_", " ").toUpperCase();
     $("resConf").textContent = `${data.confidence}%`;
     $("predictionDetail").textContent = data.needs_review
       ? `Top AI suggestion: ${data.predicted_category.replaceAll("_", " ")}. The selected category from step 1 is retained for manual review.`
@@ -286,7 +357,7 @@ async function handleImage(file) {
       warning.textContent = "";
     }
     $("resultBox").classList.remove("hidden");
-    $("toReview").disabled = false;
+    if (!data.category_mismatch) $("toReview").disabled = false;
   } catch (err) {
     $("analysisError").textContent = err.message;
     $("analysisError").classList.remove("hidden");
@@ -294,6 +365,21 @@ async function handleImage(file) {
     $("loader").classList.add("hidden");
   }
 }
+
+
+$("switchCategoryBtn").addEventListener("click", () => {
+  if (!STATE.aiData?.predicted_category) return;
+  STATE.category = STATE.aiData.predicted_category;
+  STATE.aiData.category = STATE.aiData.predicted_category;
+  document.querySelectorAll(".cat-card").forEach(card => card.classList.toggle("selected", card.dataset.cat === STATE.category));
+  $("categoryMismatch").classList.add("hidden");
+  $("predictionDetail").textContent = `Category updated to ${STATE.category.replaceAll("_", " ")}. Please verify the image and details.`;
+  $("toReview").disabled = false;
+});
+$("retakeImageBtn").addEventListener("click", () => {
+  $("fileInput").value = "";
+  $("fileInput").click();
+});
 
 
 $("findAuthorityBtn").addEventListener("click", async () => {
@@ -395,7 +481,8 @@ $("submitBtn").addEventListener("click", async () => {
     category: STATE.aiData.category,
     confidence: STATE.aiData.confidence,
     lat: STATE.lat, lng: STATE.lng, landmark: STATE.landmark,
-    area_name: STATE.areaName
+    area_name: STATE.areaName,
+    incident_details: collectIncidentDetails()
   };
   try {
     const result = await apiFetch("/api/dispatch", {
