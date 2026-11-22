@@ -468,6 +468,11 @@ def dispatch():
     elif destination_type == "electricity":
         department = "Relevant Electricity Distribution Office"
 
+    # Prototype fallback: .example is a reserved, non-deliverable domain.
+    # It is used only to populate the demo Gmail draft when no contact is found.
+    destination_email = safe_text(data.get("destination_email"), 254) or "demo.authority@nagarnetra.example"
+    recipient_mode = "DEMO_PLACEHOLDER" if destination_email.endswith(".example") else "USER_PROVIDED"
+
     ref_id = f"NN-{uuid.uuid4().hex[:10].upper()}"
     created_at = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
     applicant_name = safe_text(data.get("name"), 100) or "Anonymous"
@@ -506,8 +511,8 @@ def dispatch():
             landmark, confidence, json.dumps(dimensions), json.dumps(record.get("incident_details", {})), "RECORDED", created_at,
             applicant_name, applicant_phone, "XYZ", "XYZ", str(pdf_path), application_hash,
             evidence_sha256, destination_type,
-            safe_text(data.get("destination_email"), 254) or None,
-            "NOT_SENT", "PDF created and saved locally; no external authority has been contacted."
+            destination_email,
+            "NOT_SENT", "Prototype recipient placeholder; no external authority has been contacted." if recipient_mode == "DEMO_PLACEHOLDER" else "PDF created and saved locally; no external authority has been contacted."
         ))
 
     return jsonify({
@@ -515,7 +520,10 @@ def dispatch():
         "application_url": f"/api/complaints/{ref_id}/application",
         "verification_url": f"/api/complaints/{ref_id}/verify",
         "application_sha256": application_hash, "dispatch_status": "NOT_SENT",
-        "message": "Masked PDF generated and complaint saved locally. No email or government submission has been made."
+        "destination_email": destination_email, "recipient_mode": recipient_mode,
+        "message": ("Masked PDF generated and saved locally. A dummy .example recipient is used for the prototype; no email was sent."
+                    if recipient_mode == "DEMO_PLACEHOLDER" else
+                    "Masked PDF generated and complaint saved locally. No email or government submission has been made.")
     }), 201
 
 
@@ -558,7 +566,12 @@ def email_complaint(ref_id):
     data = request.get_json(silent=True) or {}
     recipient = safe_text(data.get("recipient"), 254)
     if not recipient or "@" not in recipient:
-        return jsonify({"error": "A verified recipient email is required."}), 400
+        return jsonify({"error": "A recipient email is required."}), 400
+    if recipient.lower().endswith(".example"):
+        return jsonify({
+            "status": "demo", "dispatch_status": "DEMO_ONLY",
+            "message": "This is a prototype placeholder address. No email was sent."
+        }), 200
 
     host = os.environ.get("NAGARNETRA_SMTP_HOST")
     port = int(os.environ.get("NAGARNETRA_SMTP_PORT", "587"))
