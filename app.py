@@ -210,6 +210,8 @@ def build_application_pdf(path, record):
         ["AI confidence", str(record.get("confidence") if record.get("confidence") is not None else "Not available")],
         ["Evidence SHA-256", record.get("evidence_sha256") or "Not supplied"]
     ]
+    for question, answer in (record.get("incident_details") or {}).items():
+        rows.append([str(question).replace("_", " ").title(), safe_text(answer, 500) or "Not provided"])
     table = Table(rows, colWidths=[145, 335])
     table.setStyle(TableStyle([
         ("GRID", (0, 0), (-1, -1), 0.4, colors.grey),
@@ -305,11 +307,19 @@ def analyze():
             selected_category = None
 
         uncertain = confidence < threshold
-        chosen_category = selected_category if uncertain and selected_category else CATEGORIES[best_index]
+        predicted_category = CATEGORIES[best_index]
+        category_mismatch = bool(selected_category and selected_category != predicted_category and not uncertain)
+        chosen_category = selected_category if uncertain and selected_category else predicted_category
         app.logger.info("Image analysis completed in %.2f seconds", time.perf_counter() - started_at)
         return jsonify({
             "category": chosen_category,
-            "predicted_category": CATEGORIES[best_index],
+            "predicted_category": predicted_category,
+            "selected_category": selected_category,
+            "category_mismatch": category_mismatch,
+            "mismatch_message": (
+                f"This image appears to belong to '{predicted_category.replace('_', ' ')}', "
+                f"not '{selected_category.replace('_', ' ')}'. Please switch the category or upload a matching photo."
+            ) if category_mismatch else None,
             "confidence": round(confidence * 100, 2),
             "needs_review": uncertain,
             "confidence_threshold": round(threshold * 100, 1),
@@ -475,7 +485,8 @@ def dispatch():
         "category": category, "latitude": latitude, "longitude": longitude,
         "landmark": landmark, "confidence": confidence,
         "area_name": safe_text(data.get("area_name"), 300),
-        "evidence_sha256": evidence_sha256
+        "evidence_sha256": evidence_sha256,
+        "incident_details": data.get("incident_details") if isinstance(data.get("incident_details"), dict) else {}
     }
     pdf_path = COMPLAINT_DIR / f"{ref_id}_application.pdf"
     build_application_pdf(pdf_path, record)
@@ -492,7 +503,7 @@ def dispatch():
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             ref_id, "XYZ", "XYZ", category, department, latitude, longitude,
-            landmark, confidence, json.dumps(dimensions), None, "RECORDED", created_at,
+            landmark, confidence, json.dumps(dimensions), json.dumps(record.get("incident_details", {})), "RECORDED", created_at,
             applicant_name, applicant_phone, "XYZ", "XYZ", str(pdf_path), application_hash,
             evidence_sha256, destination_type,
             safe_text(data.get("destination_email"), 254) or None,
