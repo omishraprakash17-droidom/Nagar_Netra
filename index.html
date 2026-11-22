@@ -155,15 +155,16 @@
         <option value="electricity">Electricity distribution office</option>
         <option value="email_only">Other verified email recipient</option>
       </select>
-      <label for="destinationEmail" class="muted">Verified official recipient email (optional)</label>
-      <input id="destinationEmail" type="email" placeholder="Select a result below or enter an officially verified email">
+      <label for="destinationEmail" class="muted">Authority email (optional)</label>
+      <input id="destinationEmail" type="email" placeholder="Official email, if available">
+      <p class="muted">Prototype fallback: if no official email is available, NagarNetra uses demo.authority@nagarnetra.example. This reserved dummy address is for demonstration only and cannot receive email.</p>
       <button id="findAuthorityBtn" class="secondary" type="button" style="margin-top:10px">📍 Find nearby official email using GPS</button>
       <p id="authorityLocation" class="muted"></p>
       <div id="authorityResults" class="result hidden"></div>
       <p id="authorityNotice" class="muted">Nearby contact search uses your GPS area and public web results. Every email must be checked against its official source before use.</p>
       <button id="submitBtn" type="button" style="margin-top:12px">Generate application & save complaint</button>
-      <p class="muted">Choose the authority that should handle this issue. Enter its official email only after checking the authority's website or notice. After saving, NagarNetra will prepare a Gmail draft addressed to that recipient. You review and send it yourself.</p>
-      <p class="muted">Applicant name and phone are displayed as XYZ in the generated PDF. The app does not guess official email addresses or submit complaints automatically.</p>
+      <p class="muted">Choose the authority that should handle this issue. If an official email is found, you can use it; otherwise the prototype fills a reserved dummy address. NagarNetra prepares a Gmail draft for demonstration. Review the recipient before sending.</p>
+      <p class="muted">Dummy addresses ending in .example are non-deliverable and are never sent by the backend SMTP endpoint. Applicant name and phone are displayed as XYZ in the generated PDF.</p>
       <div id="statusBox" class="status hidden" aria-live="polite"></div>
       <p id="dispatchError" class="error hidden"></p>
       <div class="row" style="margin-top:16px"><button class="secondary" data-nav="3">Back</button></div>
@@ -498,9 +499,12 @@ $("submitBtn").addEventListener("click", async () => {
     hash.textContent = `SHA-256: ${result.application_sha256}`;
     const note = document.createElement("p");
     note.textContent = result.message;
-    const recipient = $("destinationEmail").value.trim();
+    const recipient = result.destination_email || $("destinationEmail").value.trim();
+    const isDemoRecipient = result.recipient_mode === "DEMO_PLACEHOLDER";
     const recipientInfo = document.createElement("p");
-    recipientInfo.textContent = `Gmail recipient: ${recipient || "Not selected — search using GPS or enter a verified official email."}`;
+    recipientInfo.textContent = isDemoRecipient
+      ? `Demo recipient: ${recipient} (placeholder only — cannot receive email)`
+      : `Email recipient: ${recipient}`;
     const download = document.createElement("a");
     download.href = `${API_BASE_URL}${result.application_url}`;
     download.textContent = "Download masked complaint application (PDF)";
