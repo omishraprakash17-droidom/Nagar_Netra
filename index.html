@@ -7,53 +7,140 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <style>
-    :root { --bg:#0b1020; --card:#141b2e; --card2:#1b2440; --text:#e8eefc; --muted:#9aabc9; --accent:#4f8cff; --ok:#22c55e; --bad:#ef4444; }
+    :root { --bg:#07111f; --card:rgba(16,29,49,.88); --card2:#142641; --text:#f4f8ff; --muted:#9eb1ca; --accent:#53a7ff; --accent-2:#8c7cff; --ok:#36d399; --bad:#ef4444; --line:rgba(145,177,220,.18); }
     * { box-sizing:border-box; }
-    body { margin:0; padding:24px; font-family:Segoe UI,system-ui,sans-serif; background:var(--bg); color:var(--text); }
-    .wrap { max-width:1100px; margin:auto; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; padding:0; min-height:100vh; font-family:Segoe UI,system-ui,sans-serif; color:var(--text); background:radial-gradient(circle at 12% 0%, rgba(48,104,190,.25), transparent 34%), radial-gradient(circle at 92% 8%, rgba(119,83,213,.18), transparent 30%), var(--bg); }
+    body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.2; background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px); background-size:42px 42px; mask-image:linear-gradient(to bottom, black, transparent 72%); }
+    .wrap { width:100%; margin:auto; position:relative; }
     header,.row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-    header { margin-bottom:20px; }
-    h1 { margin:0; font-size:25px; } h2 { margin-top:0; font-size:19px; }
+    header { width:min(1180px,100%); margin:0 auto; padding:18px 30px; }
+    #reportFlow { width:min(1120px,100%); margin:0 auto; padding:24px 30px 40px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand-mark { width:44px; height:44px; display:grid; place-items:center; border-radius:14px; font-size:22px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); box-shadow:0 10px 28px rgba(50,126,235,.28); }
+    h1 { margin:0; font-size:25px; letter-spacing:-.03em; } h2 { margin:0 0 12px; font-size:20px; letter-spacing:-.02em; }
+    h2::after { content:""; display:block; width:36px; height:3px; margin-top:8px; border-radius:99px; background:linear-gradient(90deg,var(--accent),var(--accent-2)); }
     .muted,small { color:var(--muted); }
-    .panel,.cat-card { background:var(--card); border:1px solid #293653; border-radius:16px; padding:20px; margin-bottom:16px; }
-    .stepper,.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:18px; }
-    .step-chip,.cat-card { cursor:pointer; }
-    .step-chip { padding:12px; border-radius:10px; background:var(--card2); color:var(--muted); text-align:center; border:1px solid #293653; }
-    .step-chip.active { color:white; background:#2457a8; }
-    .step-chip.done { border-color:var(--ok); }
-    .cat-card { margin:0; text-align:left; color:var(--text); }
-    .cat-card:hover,.cat-card.selected { border-color:var(--accent); }
-    .emoji { font-size:30px; } .cat-card h3 { margin:8px 0 4px; }
-    button,input,select { font:inherit; border-radius:9px; padding:11px 13px; }
-    button { border:0; background:var(--accent); color:white; cursor:pointer; font-weight:600; }
-    button.secondary { background:var(--card2); border:1px solid #354567; }
+    #health { padding:7px 11px; border:1px solid var(--line); border-radius:999px; background:rgba(13,26,45,.7); font-size:12px; }
+    .panel { background:var(--card); backdrop-filter:blur(12px); border:1px solid var(--line); border-radius:20px; padding:20px; margin-bottom:16px; box-shadow:0 18px 50px rgba(0,0,0,.14); }
+    .stepper { display:flex; gap:8px; margin-bottom:20px; padding:5px; overflow-x:auto; border:1px solid var(--line); border-radius:16px; background:rgba(12,24,42,.72); scrollbar-width:none; }
+    .stepper::-webkit-scrollbar { display:none; }
+    .step-chip { flex:1 0 145px; padding:11px 12px; border-radius:11px; background:transparent; color:var(--muted); text-align:center; border:1px solid transparent; white-space:nowrap; transition:background .25s ease,color .25s ease,transform .25s ease; }
+    .step-chip:hover { color:var(--text); transform:translateY(-1px); }
+    .step-chip.active { color:white; background:linear-gradient(135deg,rgba(49,124,223,.95),rgba(92,83,198,.95)); box-shadow:0 8px 20px rgba(46,112,215,.22); }
+    .step-chip.done { color:#b9f6dd; border-color:rgba(54,211,153,.45); }
+    button,input,select { font:inherit; border-radius:11px; padding:11px 13px; }
+    button { border:0; background:linear-gradient(135deg,#4e9eff,#6678ed); color:white; cursor:pointer; font-weight:700; transition:transform .2s ease,box-shadow .2s ease,filter .2s ease; }
+    button:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 9px 22px rgba(55,125,226,.25); filter:brightness(1.06); }
+    button.secondary { background:rgba(20,38,65,.82); border:1px solid var(--line); }
     button:disabled { opacity:.45; cursor:not-allowed; }
-    input,select { width:100%; background:var(--card2); color:var(--text); border:1px solid #354567; }
+    input,select { width:100%; color:var(--text); background:rgba(20,38,65,.82); border:1px solid var(--line); outline:none; }
+    input:focus,select:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(83,167,255,.13); }
     .row > input,.row > select { flex:1; min-width:190px; }
-    .map { height:300px; border-radius:12px; margin:14px 0; overflow:hidden; }
-    .dropzone { border:2px dashed #405579; border-radius:12px; padding:28px; text-align:center; cursor:pointer; background:var(--card2); }
-    .dropzone.drag { border-color:var(--accent); }
+    .map { height:300px; border-radius:14px; margin:14px 0; overflow:hidden; border:1px solid var(--line); }
+    .dropzone { border:2px dashed #46668f; border-radius:14px; padding:30px; text-align:center; cursor:pointer; background:linear-gradient(135deg,rgba(21,46,78,.85),rgba(20,38,65,.7)); transition:border-color .2s ease,background .2s ease; }
+    .dropzone:hover,.dropzone.drag { border-color:var(--accent); background:rgba(30,65,110,.75); }
     .hidden { display:none !important; }
-    .result,.status { margin-top:16px; padding:16px; border-radius:12px; background:var(--card2); }
-    .status { background:#123326; border:1px solid var(--ok); overflow-wrap:anywhere; }
+    .result,.status { margin-top:16px; padding:16px; border-radius:14px; background:rgba(20,38,65,.82); border:1px solid var(--line); }
+    .status { background:rgba(18,66,49,.74); border-color:var(--ok); overflow-wrap:anywhere; }
     .error { color:#fecaca; background:#451a1a; padding:12px; border-radius:9px; margin-top:12px; }
     .review-warning { margin-top:12px; padding:12px; border:1px solid #d97706; background:#422006; color:#ffedd5; border-radius:9px; }
-    .mismatch-warning { margin-top:12px; padding:14px; border:1px solid var(--bad); background:#3b1720; color:#fee2e2; border-radius:10px; }
-    .question-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:14px 0; }
-    .question-grid label { display:block; color:var(--muted); font-size:14px; }
-    .question-grid input,.question-grid select { margin-top:6px; }
-    .summary-card { margin:14px 0; padding:16px; border:1px solid #3b5278; border-radius:12px; background:#101a30; }
-    .summary-card p { margin:7px 0; }
-    @media(max-width:600px) { body { padding:12px; } }
+    .category-intro { margin-bottom:14px; }
+    .eyebrow { margin:0 0 7px; color:#88c5ff; font-size:11px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+    .category-intro h2 { margin-bottom:4px; }
+    .category-intro p { margin:0; }
+    .intro-screen { min-height:calc(100vh - 82px); display:grid; place-items:center; padding:0 24px 24px; }
+    .intro-card { position:relative; display:flex; flex-direction:column; width:100%; height:calc(100vh - 106px); min-height:500px; overflow:hidden; border:1px solid var(--line); border-radius:26px; background:rgba(10,25,45,.78); box-shadow:0 24px 80px rgba(0,0,0,.3); }
+    .intro-card::before { content:""; position:absolute; inset:-25%; pointer-events:none; background:radial-gradient(circle at 12% 12%,rgba(83,167,255,.3),transparent 24%),radial-gradient(circle at 88% 82%,rgba(140,124,255,.28),transparent 27%); }
+    .intro-video { position:relative; flex:1; min-height:0; overflow:hidden; background:#06101c; }
+    .intro-video video { display:block; width:100%; height:100%; object-fit:cover; opacity:.66; }
+    .intro-video::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg,rgba(3,10,21,.92) 0%,rgba(3,10,21,.48) 52%,rgba(3,10,21,.28) 100%),linear-gradient(0deg,rgba(3,10,21,.86),transparent 48%); }
+    .intro-copy { position:absolute; z-index:1; left:clamp(22px,6vw,64px); top:50%; max-width:520px; transform:translateY(-50%); }
+    .intro-copy .eyebrow { color:#a9d8ff; }
+    .intro-copy h2 { margin:0 0 14px; font-size:clamp(34px,6vw,66px); line-height:.98; letter-spacing:-.06em; }
+    .intro-copy h2::after { width:58px; height:4px; margin-top:16px; }
+    .intro-copy p { max-width:430px; margin:0 0 22px; color:#d4e4f7; font-size:16px; line-height:1.55; }
+    .intro-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .intro-toggle { background:rgba(8,20,35,.62); border:1px solid rgba(255,255,255,.22); }
+    .intro-badge { position:absolute; z-index:1; right:20px; top:20px; padding:8px 11px; border:1px solid rgba(255,255,255,.18); border-radius:999px; background:rgba(5,15,28,.5); color:#d7e8fb; font-size:11px; }
+    .intro-bottom { padding:14px 20px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); }
+    .intro-screen.leaving { opacity:0; transform:scale(.98); pointer-events:none; transition:opacity .5s ease,transform .5s ease; }
+    .transition-screen { position:fixed; z-index:20; inset:0; display:grid; place-items:center; overflow:hidden; background:radial-gradient(circle at 50% 50%,#173b67 0%,#07111f 48%,#040912 100%); opacity:1; transition:opacity .45s ease; }
+    .transition-screen.leaving { opacity:0; pointer-events:none; }
+    .transition-art { position:relative; width:min(80vw,520px); aspect-ratio:1; display:grid; place-items:center; }
+    .transition-art::before,.transition-art::after { content:""; position:absolute; inset:8%; border:1px solid rgba(145,205,255,.45); border-radius:42% 58% 54% 46%; transform:rotate(25deg); animation:transitionOrbit 2.2s ease-in-out infinite alternate; }
+    .transition-art::after { inset:18%; border-color:rgba(173,144,255,.45); transform:rotate(-35deg); animation-delay:-.7s; }
+    .transition-core { width:92px; height:92px; display:grid; place-items:center; border-radius:28px; color:white; font-size:37px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); box-shadow:0 0 0 12px rgba(83,167,255,.1),0 0 70px rgba(83,167,255,.7); animation:transitionPulse 1.2s ease-in-out infinite alternate; }
+    .transition-label { position:absolute; left:0; right:0; bottom:4%; text-align:center; color:#d7e8fb; font-size:13px; letter-spacing:.05em; }
+    #reportFlow.reveal { animation:flowReveal .7s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes transitionOrbit { from { transform:rotate(25deg) scale(.88); } to { transform:rotate(205deg) scale(1.08); } }
+    @keyframes transitionPulse { from { transform:scale(.92); } to { transform:scale(1.08); } }
+    @keyframes flowReveal { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+    .video-wrap { position:relative; height:190px; margin:0 0 14px; border-radius:18px; overflow:hidden; border:1px solid var(--line); background:#06101c; box-shadow:0 14px 34px rgba(0,0,0,.22); }
+    .video-wrap::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg,rgba(3,10,21,.78),transparent 58%),linear-gradient(0deg,rgba(3,10,21,.7),transparent 48%); }
+    .video-wrap video { display:block; width:100%; height:100%; object-fit:cover; opacity:.82; }
+    .video-copy { position:absolute; left:20px; top:18px; z-index:1; max-width:310px; }
+    .video-copy strong { display:block; font-size:23px; letter-spacing:-.03em; }
+    .video-copy span { display:block; margin-top:5px; color:#d5e4f8; font-size:13px; }
+    .video-hint { position:absolute; left:20px; bottom:14px; z-index:1; color:#d7e5f7; font-size:11px; background:rgba(0,0,0,.42); border:1px solid rgba(255,255,255,.14); padding:5px 9px; border-radius:999px; }
+    .carousel { position:relative; height:322px; border-radius:18px; overflow:hidden; border:1px solid var(--line); margin-bottom:10px; background:#0b1020; box-shadow:0 14px 34px rgba(0,0,0,.2); isolation:isolate; }
+    .carousel .slide { position:absolute; inset:0; display:flex; align-items:flex-end; padding-bottom:36px; background-size:cover; background-position:center; opacity:0; transform:translateX(32px) scale(1.015); pointer-events:none; transition:opacity .48s ease,transform .58s cubic-bezier(.2,.8,.2,1); }
+    .carousel .slide.active { opacity:1; transform:translateX(0) scale(1); pointer-events:auto; cursor:pointer; }
+    .carousel .slide::before { content:""; position:absolute; inset:-20%; opacity:.28; transform:rotate(-8deg); background:repeating-linear-gradient(115deg,transparent 0 28px,rgba(255,255,255,.2) 29px 30px,transparent 31px 62px),repeating-linear-gradient(25deg,transparent 0 46px,rgba(255,255,255,.14) 47px 48px,transparent 49px 94px); }
+    .carousel .slide.active::before { animation:networkDrift 12s ease-in-out infinite alternate; }
+    .carousel .slide::after { content:""; position:absolute; inset:0; background:linear-gradient(to top,rgba(4,11,22,.95) 0%,rgba(4,11,22,.65) 53%,rgba(4,11,22,.13) 100%); }
+    .carousel .slide-content { position:relative; z-index:1; width:min(100%,640px); padding:22px 56px; }
+    .carousel .slide-content .emoji { font-size:36px; filter:drop-shadow(0 5px 10px rgba(0,0,0,.4)); }
+    .carousel .slide-content h3 { margin:5px 0 4px; font-size:27px; letter-spacing:-.04em; }
+    .carousel .slide-content small { color:#d8e5f6; font-size:13px; }
+    .slide-action { display:inline-flex; align-items:center; margin-top:14px; padding:8px 12px; border-radius:999px; font-size:12px; background:rgba(83,167,255,.18); border:1px solid rgba(145,205,255,.44); color:#e7f4ff; }
+    .carousel .nav-arrow { position:absolute; top:50%; transform:translateY(-50%); z-index:2; display:grid; place-items:center; border-radius:50%; width:40px; height:40px; padding:0; font-size:24px; line-height:1; background:rgba(6,17,31,.68); border:1px solid rgba(255,255,255,.22); }
+    .carousel .nav-arrow:hover { background:rgba(83,167,255,.8); }
+    .carousel .nav-arrow.prev { left:12px; }
+    .carousel .nav-arrow.next { right:12px; }
+    .carousel .dots { display:flex; gap:7px; justify-content:center; position:absolute; left:0; right:0; bottom:14px; z-index:2; }
+    .carousel .dot { width:8px; height:8px; border-radius:50%; border:0; padding:0; background:rgba(255,255,255,.42); cursor:pointer; transition:width .25s ease,background .25s ease; }
+    .carousel .dot.active { width:23px; background:#9bd3ff; border-radius:5px; }
+    .carousel .slide:focus { outline:2px solid #9bd3ff; outline-offset:-3px; }
+    @keyframes networkDrift { from { transform:rotate(-8deg) translate3d(-2%,0,0) scale(1); } to { transform:rotate(-4deg) translate3d(2%,-2%,0) scale(1.08); } }
+    @media(max-width:600px) { .brand-mark { width:39px; height:39px; } header { padding:14px 16px; } #reportFlow { padding:18px 12px 28px; } h1 { font-size:22px; } .intro-screen { min-height:calc(100vh - 70px); padding:0 12px 12px; } .intro-card { height:calc(100vh - 82px); min-height:520px; border-radius:20px; } .intro-copy { top:auto; bottom:38px; transform:none; left:20px; right:20px; } .intro-copy h2 { font-size:42px; } .intro-copy p { font-size:14px; } .intro-badge { right:14px; top:14px; } .video-wrap { height:160px; } .video-copy { left:16px; top:14px; } .video-copy strong { font-size:20px; } .carousel { height:280px; } .carousel .slide-content { padding:18px 47px; } .carousel .slide-content h3 { font-size:22px; } .carousel .slide-content .emoji { font-size:30px; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; } }
   </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div><h1>🏙️ NagarNetra</h1><div class="muted">Civic issue reporting · Image classification · Location capture</div></div>
+    <div class="brand"><div class="brand-mark">🏙️</div><div><h1>NagarNetra</h1><div class="muted">Smart civic reporting for better neighbourhoods</div></div></div>
     <span id="health" class="muted">Checking backend…</span>
   </header>
 
+  <section id="introScreen" class="intro-screen" aria-labelledby="introTitle">
+    <div class="intro-card">
+      <div class="intro-video">
+        <video id="introVideo" autoplay muted loop playsinline preload="auto" aria-label="NagarNetra animated introduction">
+          <source src="intro.mp4" type="video/mp4">
+          Your browser does not support video playback.
+        </video>
+        <span class="intro-badge">NagarNetra civic network</span>
+        <div class="intro-copy">
+          <p class="eyebrow">A clearer city starts with you</p>
+          <h2 id="introTitle">See it. Report it. Improve it.</h2>
+          <p>Capture a civic issue, add its location, and prepare a clear report for the right authority.</p>
+          <div class="intro-actions">
+            <button id="startReportBtn" type="button">Start a new report&nbsp; →</button>
+            <button id="introToggle" class="intro-toggle" type="button">Pause motion</button>
+          </div>
+        </div>
+      </div>
+      <div class="intro-bottom">Fast, location-aware reporting · human review before submission</div>
+    </div>
+  </section>
+
+  <section id="transitionScreen" class="transition-screen hidden" aria-hidden="true">
+    <div class="transition-art"><div class="transition-core">🏙️</div><div class="transition-label">Mapping your reporting journey…</div></div>
+  </section>
+
+  <main id="reportFlow" class="hidden">
   <nav class="stepper" aria-label="Report steps">
     <div class="step-chip active" data-step="0">1 · Category</div>
     <div class="step-chip" data-step="1">2 · Location</div>
@@ -63,15 +150,19 @@
   </nav>
 
   <section id="step-0">
-    <h2>Select the issue category</h2>
-    <div class="grid" id="categoryGrid">
-      <button class="cat-card" data-cat="potholes"><span class="emoji">🕳️</span><h3>Potholes</h3><small>Road surface damage</small></button>
-      <button class="cat-card" data-cat="illegal_buildings"><span class="emoji">🏗️</span><h3>Suspected illegal buildings</h3><small>Possible encroachment or unauthorized construction; verify legally</small></button>
-      <button class="cat-card" data-cat="sanitation"><span class="emoji">🚰</span><h3>Sanitation</h3><small>Open drains, sewage and public hygiene</small></button>
-      <button class="cat-card" data-cat="garbage"><span class="emoji">🗑️</span><h3>Garbage</h3><small>Roadside dumping and litter</small></button>
-      <button class="cat-card" data-cat="street_lights"><span class="emoji">💡</span><h3>Street lights</h3><small>Broken or non-functional street lighting</small></button>
-      <button class="cat-card" data-cat="hanging_wires"><span class="emoji">⚡</span><h3>Hanging wires</h3><small>Low-hanging or tangled overhead cables</small></button>
+    <div class="category-intro"><p class="eyebrow">Start a new report</p><h2>Select the issue category</h2><p class="muted">Choose the civic issue that best matches what you see.</p></div>
+    <div class="carousel" id="categoryCarousel" role="region" aria-label="Civic issue categories">
+      <div class="slide" data-slide="0"></div>
+      <div class="slide" data-slide="1"></div>
+      <div class="slide" data-slide="2"></div>
+      <div class="slide" data-slide="3"></div>
+      <div class="slide" data-slide="4"></div>
+      <div class="slide" data-slide="5"></div>
+      <button class="nav-arrow prev" type="button" aria-label="Previous category">‹</button>
+      <button class="nav-arrow next" type="button" aria-label="Next category">›</button>
+      <div class="dots" id="categoryDots"></div>
     </div>
+    <p id="carouselHint" class="muted">The carousel cycles through each issue type. Click a slide to choose it.</p>
   </section>
 
   <section id="step-1" class="hidden">
@@ -100,14 +191,6 @@
         <p>Model confidence: <strong id="resConf"></strong></p>
         <p id="predictionDetail" class="muted"></p>
         <div id="manualReview" class="review-warning hidden" role="alert"></div>
-        <div id="categoryMismatch" class="mismatch-warning hidden" role="alert">
-          <strong>⚠️ Category mismatch detected</strong>
-          <p id="mismatchMessage"></p>
-          <div class="row">
-            <button id="switchCategoryBtn" type="button">Use AI-suggested category</button>
-            <button id="retakeImageBtn" class="secondary" type="button">Upload another image</button>
-          </div>
-        </div>
       </div>
       <div class="row" style="margin-top:16px"><button class="secondary" data-nav="1">Back</button><button id="toReview" data-nav="3" disabled>Continue to review</button></div>
     </div>
@@ -118,28 +201,7 @@
       <h2>Review your report</h2>
       <p id="reviewCategory"></p><p id="reviewLocation" class="muted"></p><p id="reviewConfidence" class="muted"></p>
       <p class="muted">Construction or compliance concerns require human verification. The model does not determine legal violations.</p>
-      <h3>Tell us a little more about the issue</h3>
-      <p class="muted">These answers help the reviewing department understand the situation. You can leave non-essential details blank.</p>
-      <div class="question-grid">
-        <label>How long has this issue been present?
-          <select id="issueDuration"><option value="">Select an answer</option><option>Just noticed</option><option>1–7 days</option><option>1–4 weeks</option><option>More than a month</option><option>Not sure</option></select>
-        </label>
-        <label>Does this issue create an immediate safety risk?
-          <select id="safetyRisk"><option value="">Select an answer</option><option>Yes</option><option>No</option><option>Not sure</option></select>
-        </label>
-        <label>Can you describe the issue or its impact?
-          <input id="issueDescription" maxlength="500" placeholder="e.g. vehicles swerve to avoid the pothole">
-        </label>
-        <label>Is the issue blocking a road, footpath or entrance?
-          <select id="accessImpact"><option value="">Select an answer</option><option>Yes</option><option>No</option><option>Partially</option><option>Not applicable / Not sure</option></select>
-        </label>
-      </div>
-      <div class="summary-card" id="reportSummary">
-        <h3>📋 Report summary</h3>
-        <p id="summaryCategory"></p><p id="summaryLocation"></p><p id="summaryConfidence"></p>
-        <p id="summaryDuration"></p><p id="summaryRisk"></p><p id="summaryImpact"></p><p id="summaryDescription"></p>
-      </div>
-      <div class="row"><button class="secondary" data-nav="2">Back</button><button id="continueToApplication" data-nav="4">Confirm details & continue</button></div>
+      <div class="row"><button class="secondary" data-nav="2">Back</button><button data-nav="4">Continue to submit</button></div>
     </div>
   </section>
 
@@ -155,55 +217,93 @@
         <option value="electricity">Electricity distribution office</option>
         <option value="email_only">Other verified email recipient</option>
       </select>
-      <label for="destinationEmail" class="muted">Authority email (optional)</label>
-      <input id="destinationEmail" type="email" placeholder="Official email, if available">
-      <p class="muted">Prototype fallback: if no official email is available, NagarNetra uses demo.authority@nagarnetra.example. This reserved dummy address is for demonstration only and cannot receive email.</p>
+      <label for="destinationEmail" class="muted">Verified official recipient email (optional)</label>
+      <input id="destinationEmail" type="email" placeholder="Select a result below or enter an officially verified email">
       <button id="findAuthorityBtn" class="secondary" type="button" style="margin-top:10px">📍 Find nearby official email using GPS</button>
       <p id="authorityLocation" class="muted"></p>
       <div id="authorityResults" class="result hidden"></div>
       <p id="authorityNotice" class="muted">Nearby contact search uses your GPS area and public web results. Every email must be checked against its official source before use.</p>
       <button id="submitBtn" type="button" style="margin-top:12px">Generate application & save complaint</button>
-      <p class="muted">Choose the authority that should handle this issue. If an official email is found, you can use it; otherwise the prototype fills a reserved dummy address. NagarNetra prepares a Gmail draft for demonstration. Review the recipient before sending.</p>
-      <p class="muted">Dummy addresses ending in .example are non-deliverable and are never sent by the backend SMTP endpoint. Applicant name and phone are displayed as XYZ in the generated PDF.</p>
+      <p class="muted">Choose the authority that should handle this issue. Enter its official email only after checking the authority's website or notice. After saving, NagarNetra will prepare a Gmail draft addressed to that recipient. You review and send it yourself.</p>
+      <p class="muted">Applicant name and phone are displayed as XYZ in the generated PDF. The app does not guess official email addresses or submit complaints automatically.</p>
       <div id="statusBox" class="status hidden" aria-live="polite"></div>
       <p id="dispatchError" class="error hidden"></p>
       <div class="row" style="margin-top:16px"><button class="secondary" data-nav="3">Back</button></div>
     </div>
   </section>
+  </main>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-const API_BASE_URL = "https://nagar-netra.onrender.com";
-
-async function apiFetch(path, options = {}) {
-  const response = await fetch(`${API_BASE_URL}${path}`, options);
-  const raw = await response.text();
-  let data = {};
-  if (raw) {
-    try { data = JSON.parse(raw); }
-    catch { throw new Error(`Backend returned non-JSON (HTTP ${response.status}): ${raw.slice(0, 240)}`); }
-  }
-  if (!response.ok) throw new Error(data.error || data.message || `Backend request failed (HTTP ${response.status})`);
-  return data;
-}
-
+const API_BASE_URL = (location.protocol === "file:" || location.hostname.endsWith("github.io"))
+  ? "https://nagar-netra.onrender.com"
+  : "";
+const apiUrl = path => `${API_BASE_URL}${path}`;
 const STATE = {
   category: null, landmark: "", lat: 21.1938, lng: 81.3509, areaName: "",
-  aiData: null, currentStep: 0, complaintSubmitted: false,
-  incidentDetails: {}
+  aiData: null, currentStep: 0, complaintSubmitted: false
 };
 const $ = id => document.getElementById(id);
+const introVideo = $("introVideo");
+const introScreen = $("introScreen");
+const transitionScreen = $("transitionScreen");
+const reportFlow = $("reportFlow");
+let introSequenceStarted = false;
+let introAutoTimer = null;
+
+function revealCategories() {
+  if (introSequenceStarted) return;
+  introSequenceStarted = true;
+  if (introAutoTimer) clearTimeout(introAutoTimer);
+  if (introVideo) introVideo.pause();
+  introScreen.classList.add("leaving");
+  transitionScreen.classList.remove("hidden");
+  transitionScreen.setAttribute("aria-hidden", "false");
+  setTimeout(() => {
+    introScreen.classList.add("hidden");
+    reportFlow.classList.remove("hidden");
+    reportFlow.classList.add("reveal");
+    transitionScreen.classList.add("leaving");
+    goStep(0);
+    setTimeout(() => {
+      transitionScreen.classList.add("hidden");
+      transitionScreen.classList.remove("leaving");
+    }, 500);
+  }, 1200);
+}
+
+function scheduleIntroAdvance() {
+  if (introSequenceStarted) return;
+  if (introAutoTimer) clearTimeout(introAutoTimer);
+  const duration = Number.isFinite(introVideo?.duration) && introVideo.duration > 0
+    ? Math.min(introVideo.duration * 1000 + 700, 15000)
+    : 9000;
+  introAutoTimer = setTimeout(revealCategories, duration);
+}
+
+$("startReportBtn").addEventListener("click", revealCategories);
+$("introToggle").addEventListener("click", () => {
+  if (introVideo.paused) {
+    introVideo.play().catch(() => {});
+    $("introToggle").textContent = "Pause motion";
+  } else {
+    introVideo.pause();
+    $("introToggle").textContent = "Play motion";
+  }
+});
+introVideo.addEventListener("loadedmetadata", scheduleIntroAdvance);
+introVideo.addEventListener("ended", revealCategories);
+scheduleIntroAdvance();
 
 function goStep(n) {
   if (!Number.isInteger(n) || n < 0 || n > 4) return;
   if (n > STATE.currentStep + 1) return;
   if (n >= 1 && !STATE.category) return;
   if (n >= 3 && !STATE.aiData) return;
-  if (n === 3 || n === 4) updateReportSummary();
   if (n === 4) {
-    $("reviewCategory").textContent = `Category: ${STATE.aiData.category.replaceAll("_", " ")}`;
+    $("reviewCategory").textContent = `Category: ${STATE.aiData.category}`;
     $("reviewLocation").textContent = `Location: ${STATE.lat.toFixed(5)}, ${STATE.lng.toFixed(5)} · ${STATE.landmark || "No landmark supplied"}`;
     $("reviewConfidence").textContent = `Model confidence: ${STATE.aiData.confidence}%`;
   }
@@ -224,37 +324,121 @@ document.querySelectorAll(".step-chip").forEach(chip => {
 document.querySelectorAll("[data-nav]").forEach(button => {
   button.addEventListener("click", () => goStep(Number(button.dataset.nav)));
 });
-function collectIncidentDetails() {
-  STATE.incidentDetails = {
-    issue_duration: $("issueDuration").value,
-    immediate_safety_risk: $("safetyRisk").value,
-    access_impact: $("accessImpact").value,
-    description: $("issueDescription").value.trim()
-  };
-  return STATE.incidentDetails;
+const CATEGORY_DATA = [
+  { cat: "potholes", title: "Potholes", emoji: "🕳️", desc: "Road surface damage", colors: ["#092a4b", "#0c6b82"], glow: "#2ad4d0" },
+  { cat: "illegal_buildings", title: "Suspected illegal buildings", emoji: "🏗️", desc: "Possible encroachment or unauthorized construction; verify legally", colors: ["#321a57", "#a64063"], glow: "#ff9c75" },
+  { cat: "sanitation", title: "Sanitation", emoji: "🚰", desc: "Open drains, sewage and public hygiene", colors: ["#092f38", "#168b76"], glow: "#74f0b7" },
+  { cat: "garbage", title: "Garbage", emoji: "🗑️", desc: "Roadside dumping and litter", colors: ["#3b2911", "#a65a24"], glow: "#ffd36e" },
+  { cat: "street_lights", title: "Street lights", emoji: "💡", desc: "Broken or non-functional street lighting", colors: ["#39230b", "#b87124"], glow: "#ffe08a" },
+  { cat: "hanging_wires", title: "Hanging wires", emoji: "⚡", desc: "Low-hanging or tangled overhead cables", colors: ["#191a4d", "#4b57bf"], glow: "#aab4ff" }
+];
+
+const CAROUSEL_INTERVAL_MS = 6000;
+let carouselIndex = 0;
+let carouselTimer = null;
+let carouselPaused = false;
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const slides = [...document.querySelectorAll("#categoryCarousel .slide")];
+const dots = document.getElementById("categoryDots");
+
+function renderCarousel(index) {
+  carouselIndex = (index + slides.length) % slides.length;
+  slides.forEach((slide, i) => {
+    const isActive = i === carouselIndex;
+    slide.classList.toggle("active", isActive);
+    slide.setAttribute("aria-hidden", String(!isActive));
+    slide.tabIndex = isActive ? 0 : -1;
+    if (i === carouselIndex) {
+      const data = CATEGORY_DATA[i];
+      slide.style.backgroundImage = `radial-gradient(circle at 80% 18%, ${data.glow}55 0 5%, transparent 29%), linear-gradient(135deg, ${data.colors[0]}, ${data.colors[1]})`;
+      slide.setAttribute("aria-label", `${data.title} — ${data.desc}`);
+      slide.innerHTML =
+        `<div class="slide-content">` +
+          `<div class="emoji">${data.emoji}</div>` +
+          `<h3>${data.title}</h3>` +
+          `<small>${data.desc}</small>` +
+          `<div class="slide-action">Select this category <span aria-hidden="true">&nbsp;→</span></div>` +
+        `</div>`;
+    }
+  });
+  dots.forEach((dot, i) => dot.classList.toggle("active", i === carouselIndex));
 }
-function updateReportSummary() {
-  if (!STATE.aiData) return;
-  const d = collectIncidentDetails();
-  $("summaryCategory").textContent = `Category: ${STATE.aiData.category.replaceAll("_", " ")}`;
-  $("summaryLocation").textContent = `Location: ${STATE.lat.toFixed(5)}, ${STATE.lng.toFixed(5)} · ${STATE.landmark || "No landmark supplied"}`;
-  $("summaryConfidence").textContent = `AI confidence: ${STATE.aiData.confidence}%`;
-  $("summaryDuration").textContent = `Issue duration: ${d.issue_duration || "Not provided"}`;
-  $("summaryRisk").textContent = `Immediate safety risk: ${d.immediate_safety_risk || "Not provided"}`;
-  $("summaryImpact").textContent = `Access impact: ${d.access_impact || "Not provided"}`;
-  $("summaryDescription").textContent = `Additional details: ${d.description || "Not provided"}`;
-}
-["issueDuration", "safetyRisk", "accessImpact", "issueDescription"].forEach(id => {
-  $(id).addEventListener("input", updateReportSummary);
-  $(id).addEventListener("change", updateReportSummary);
+
+CATEGORY_DATA.forEach((_, i) => {
+  const dot = document.createElement("button");
+  dot.type = "button";
+  dot.className = "dot" + (i === 0 ? " active" : "");
+  dot.setAttribute("aria-label", `Go to category ${i + 1}`);
+  dot.addEventListener("click", () => { renderCarousel(i); restartCarousel(); });
+  dots.appendChild(dot);
 });
 
-document.querySelectorAll(".cat-card").forEach(card => {
-  card.addEventListener("click", () => {
-    STATE.category = card.dataset.cat;
-    document.querySelectorAll(".cat-card").forEach(c => c.classList.toggle("selected", c === card));
+document.querySelector("#categoryCarousel .nav-arrow.prev").addEventListener("click", () => {
+  renderCarousel(carouselIndex - 1); restartCarousel();
+});
+document.querySelector("#categoryCarousel .nav-arrow.next").addEventListener("click", () => {
+  renderCarousel(carouselIndex + 1); restartCarousel();
+});
+
+function startCarousel() {
+  if (carouselTimer) clearInterval(carouselTimer);
+  if (carouselPaused || reducedMotion || document.hidden) return;
+  carouselTimer = setInterval(() => renderCarousel(carouselIndex + 1), CAROUSEL_INTERVAL_MS);
+}
+function restartCarousel() {
+  startCarousel();
+}
+
+document.querySelectorAll("#categoryCarousel .slide").forEach(slide => {
+  slide.tabIndex = 0;
+  slide.addEventListener("click", () => {
+    const idx = Number(slide.dataset.slide);
+    renderCarousel(idx);
+    STATE.category = CATEGORY_DATA[idx].cat;
     goStep(1);
   });
+  slide.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      const idx = Number(slide.dataset.slide);
+      STATE.category = CATEGORY_DATA[idx].cat;
+      goStep(1);
+    }
+  });
+});
+
+renderCarousel(0);
+startCarousel();
+const categoryCarousel = document.getElementById("categoryCarousel");
+categoryCarousel.addEventListener("mouseenter", () => {
+  carouselPaused = true;
+  if (carouselTimer) clearInterval(carouselTimer);
+});
+categoryCarousel.addEventListener("mouseleave", () => {
+  carouselPaused = false;
+  restartCarousel();
+});
+categoryCarousel.addEventListener("focusin", () => {
+  carouselPaused = true;
+  if (carouselTimer) clearInterval(carouselTimer);
+});
+categoryCarousel.addEventListener("focusout", e => {
+  if (!categoryCarousel.contains(e.relatedTarget)) {
+    carouselPaused = false;
+    restartCarousel();
+  }
+});
+categoryCarousel.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") { renderCarousel(carouselIndex - 1); e.preventDefault(); }
+  if (e.key === "ArrowRight") { renderCarousel(carouselIndex + 1); e.preventDefault(); }
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    if (carouselTimer) clearInterval(carouselTimer);
+  } else {
+    restartCarousel();
+  }
 });
 
 let map, marker;
@@ -293,7 +477,8 @@ $("landmark").addEventListener("input", e => STATE.landmark = e.target.value);
 
 async function checkHealth() {
   try {
-    const data = await apiFetch("/api/health");
+    const response = await fetch(apiUrl("/api/health"));
+    const data = await response.json();
     $("health").textContent = data.model_loaded ? "Backend online · model loaded" : "Backend online · model not trained";
   } catch {
     $("health").textContent = "Backend unavailable";
@@ -333,18 +518,11 @@ async function handleImage(file) {
   form.append("image", file);
   form.append("selected_category", STATE.category || "");
   try {
-    const data = await apiFetch("/api/analyze", {method: "POST", body: form});
+    const response = await fetch(apiUrl("/api/analyze"), {method: "POST", body: form});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Analysis failed");
     STATE.aiData = data;
-    const mismatchBox = $("categoryMismatch");
-    if (data.category_mismatch) {
-      $("mismatchMessage").textContent = data.mismatch_message;
-      mismatchBox.classList.remove("hidden");
-      $("toReview").disabled = true;
-    } else {
-      mismatchBox.classList.add("hidden");
-      $("toReview").disabled = false;
-    }
-    $("resCategory").textContent = data.predicted_category.replaceAll("_", " ").toUpperCase();
+    $("resCategory").textContent = data.category.replaceAll("_", " ").toUpperCase();
     $("resConf").textContent = `${data.confidence}%`;
     $("predictionDetail").textContent = data.needs_review
       ? `Top AI suggestion: ${data.predicted_category.replaceAll("_", " ")}. The selected category from step 1 is retained for manual review.`
@@ -358,7 +536,7 @@ async function handleImage(file) {
       warning.textContent = "";
     }
     $("resultBox").classList.remove("hidden");
-    if (!data.category_mismatch) $("toReview").disabled = false;
+    $("toReview").disabled = false;
   } catch (err) {
     $("analysisError").textContent = err.message;
     $("analysisError").classList.remove("hidden");
@@ -366,21 +544,6 @@ async function handleImage(file) {
     $("loader").classList.add("hidden");
   }
 }
-
-
-$("switchCategoryBtn").addEventListener("click", () => {
-  if (!STATE.aiData?.predicted_category) return;
-  STATE.category = STATE.aiData.predicted_category;
-  STATE.aiData.category = STATE.aiData.predicted_category;
-  document.querySelectorAll(".cat-card").forEach(card => card.classList.toggle("selected", card.dataset.cat === STATE.category));
-  $("categoryMismatch").classList.add("hidden");
-  $("predictionDetail").textContent = `Category updated to ${STATE.category.replaceAll("_", " ")}. Please verify the image and details.`;
-  $("toReview").disabled = false;
-});
-$("retakeImageBtn").addEventListener("click", () => {
-  $("fileInput").value = "";
-  $("fileInput").click();
-});
 
 
 $("findAuthorityBtn").addEventListener("click", async () => {
@@ -397,7 +560,9 @@ $("findAuthorityBtn").addEventListener("click", async () => {
         category: STATE.aiData?.category || STATE.category || "",
         destination
       });
-      const data = await apiFetch(`/api/nearby-authorities?${params}`);
+      const response = await fetch(apiUrl(`/api/nearby-authorities?${params}`));
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Contact search failed");
       STATE.areaName = data.location || "";
       $("authorityLocation").textContent = `GPS area detected: ${STATE.areaName}`;
       $("authorityResults").replaceChildren();
@@ -482,14 +647,15 @@ $("submitBtn").addEventListener("click", async () => {
     category: STATE.aiData.category,
     confidence: STATE.aiData.confidence,
     lat: STATE.lat, lng: STATE.lng, landmark: STATE.landmark,
-    area_name: STATE.areaName,
-    incident_details: collectIncidentDetails()
+    area_name: STATE.areaName
   };
   try {
-    const result = await apiFetch("/api/dispatch", {
+    const response = await fetch(apiUrl("/api/dispatch"), {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify(payload)
     });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Could not save complaint");
     $("statusBox").innerHTML = "";
     const title = document.createElement("strong");
     title.textContent = "Application generated and complaint saved";
@@ -499,20 +665,16 @@ $("submitBtn").addEventListener("click", async () => {
     hash.textContent = `SHA-256: ${result.application_sha256}`;
     const note = document.createElement("p");
     note.textContent = result.message;
-    const recipient = result.destination_email || $("destinationEmail").value.trim();
-    const isDemoRecipient = result.recipient_mode === "DEMO_PLACEHOLDER";
     const recipientInfo = document.createElement("p");
-    recipientInfo.textContent = isDemoRecipient
-      ? `Demo recipient: ${recipient} (placeholder only — cannot receive email)`
-      : `Email recipient: ${recipient}`;
+    recipientInfo.textContent = `Gmail recipient: ${recipient || "Not selected — search using GPS or enter a verified official email."}`;
     const download = document.createElement("a");
-    download.href = `${API_BASE_URL}${result.application_url}`;
+    download.href = result.application_url;
     download.textContent = "Download masked complaint application (PDF)";
     download.style.color = "#93c5fd";
     download.style.display = "block";
     download.style.marginTop = "10px";
     const verify = document.createElement("a");
-    verify.href = `${API_BASE_URL}${result.verification_url}`;
+    verify.href = result.verification_url;
     verify.target = "_blank";
     verify.rel = "noopener";
     verify.textContent = "Verify application integrity";
@@ -522,6 +684,7 @@ $("submitBtn").addEventListener("click", async () => {
 
     const categoryLabel = STATE.aiData.category.replaceAll("_", " ");
     const destinationLabel = $("destinationType").selectedOptions[0].textContent;
+    const recipient = $("destinationEmail").value.trim();
     const subject = `Civic complaint: ${categoryLabel} · ${result.ref_id}`;
     const locationText = `${STATE.lat.toFixed(5)}, ${STATE.lng.toFixed(5)}${STATE.landmark ? " · " + STATE.landmark : ""}`;
     const bodyText = $("destinationType").value === "rti"
