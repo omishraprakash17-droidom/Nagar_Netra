@@ -53,7 +53,13 @@
     .intro-card { position:relative; display:flex; flex-direction:column; width:100%; height:calc(100vh - 106px); min-height:500px; overflow:hidden; border:1px solid var(--line); border-radius:26px; background:rgba(10,25,45,.78); box-shadow:0 24px 80px rgba(0,0,0,.3); }
     .intro-card::before { content:""; position:absolute; inset:-25%; pointer-events:none; background:radial-gradient(circle at 12% 12%,rgba(83,167,255,.3),transparent 24%),radial-gradient(circle at 88% 82%,rgba(140,124,255,.28),transparent 27%); }
     .intro-video { position:relative; flex:1; min-height:0; overflow:hidden; background:#06101c; }
-    .intro-video video { display:block; width:100%; height:100%; object-fit:cover; opacity:.66; }
+    .intro-fallback-art { position:absolute; inset:0; overflow:hidden; background:radial-gradient(circle at 72% 22%,rgba(102,196,255,.42),transparent 20%),linear-gradient(135deg,#0b2444,#161a53 52%,#301a57); }
+    .intro-fallback-art::before,.intro-fallback-art::after { content:""; position:absolute; inset:-35%; background:repeating-linear-gradient(115deg,transparent 0 32px,rgba(159,220,255,.28) 33px 35px,transparent 36px 74px),repeating-linear-gradient(25deg,transparent 0 48px,rgba(185,147,255,.2) 49px 51px,transparent 52px 104px); transform:rotate(-12deg); animation:networkDrift 11s ease-in-out infinite alternate; }
+    .intro-fallback-art::after { opacity:.55; transform:rotate(18deg) scale(1.2); animation-delay:-3s; }
+    .intro-fallback-core { position:absolute; z-index:1; top:50%; left:72%; width:clamp(110px,18vw,210px); aspect-ratio:1; transform:translate(-50%,-50%); border:1px solid rgba(194,231,255,.42); border-radius:38% 62% 54% 46%; box-shadow:0 0 80px rgba(83,167,255,.35),inset 0 0 50px rgba(140,124,255,.24); animation:transitionPulse 2s ease-in-out infinite alternate; }
+    .intro-fallback-core::after { content:"✦"; position:absolute; inset:0; display:grid; place-items:center; color:#d8f0ff; font-size:clamp(42px,7vw,80px); text-shadow:0 0 28px #71c7ff; }
+    .intro-video video { position:relative; z-index:2; display:block; width:100%; height:100%; object-fit:cover; opacity:.66; }
+    .intro-video video.video-unavailable { display:none; }
     .intro-video::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg,rgba(3,10,21,.92) 0%,rgba(3,10,21,.48) 52%,rgba(3,10,21,.28) 100%),linear-gradient(0deg,rgba(3,10,21,.86),transparent 48%); }
     .intro-copy { position:absolute; z-index:1; left:clamp(22px,6vw,64px); top:50%; max-width:520px; transform:translateY(-50%); }
     .intro-copy .eyebrow { color:#a9d8ff; }
@@ -117,7 +123,8 @@
   <section id="introScreen" class="intro-screen" aria-labelledby="introTitle">
     <div class="intro-card">
       <div class="intro-video">
-        <video id="introVideo" autoplay muted loop playsinline preload="auto" aria-label="NagarNetra animated introduction">
+          <div class="intro-fallback-art" aria-hidden="true"><div class="intro-fallback-core"></div></div>
+          <video id="introVideo" autoplay muted loop playsinline preload="auto" aria-label="NagarNetra animated introduction">
           <source src="intro.mp4" type="video/mp4">
           Your browser does not support video playback.
         </video>
@@ -295,6 +302,13 @@ $("introToggle").addEventListener("click", () => {
 });
 introVideo.addEventListener("loadedmetadata", scheduleIntroAdvance);
 introVideo.addEventListener("ended", revealCategories);
+introVideo.addEventListener("error", () => {
+  introVideo.classList.add("video-unavailable");
+  $("introToggle").textContent = "Animated preview active";
+});
+introVideo.addEventListener("canplay", () => {
+  introVideo.classList.remove("video-unavailable");
+});
 scheduleIntroAdvance();
 
 function goStep(n) {
@@ -358,8 +372,12 @@ function renderCarousel(index) {
           `<div class="emoji">${data.emoji}</div>` +
           `<h3>${data.title}</h3>` +
           `<small>${data.desc}</small>` +
-          `<div class="slide-action">Select this category <span aria-hidden="true">&nbsp;→</span></div>` +
+          `<button class="slide-action" type="button">Select this category <span aria-hidden="true">&nbsp;→</span></button>` +
         `</div>`;
+      slide.querySelector(".slide-action").addEventListener("click", event => {
+        event.stopPropagation();
+        selectCategory(i);
+      });
     }
   });
   dots.forEach((dot, i) => dot.classList.toggle("active", i === carouselIndex));
@@ -393,20 +411,23 @@ function restartCarousel() {
 document.querySelectorAll("#categoryCarousel .slide").forEach(slide => {
   slide.tabIndex = 0;
   slide.addEventListener("click", () => {
-    const idx = Number(slide.dataset.slide);
-    renderCarousel(idx);
-    STATE.category = CATEGORY_DATA[idx].cat;
-    goStep(1);
+    selectCategory(Number(slide.dataset.slide));
   });
   slide.addEventListener("keydown", e => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      const idx = Number(slide.dataset.slide);
-      STATE.category = CATEGORY_DATA[idx].cat;
-      goStep(1);
+      selectCategory(Number(slide.dataset.slide));
     }
   });
 });
+
+function selectCategory(index) {
+  const data = CATEGORY_DATA[index];
+  if (!data) return;
+  STATE.category = data.cat;
+  renderCarousel(index);
+  goStep(1);
+}
 
 renderCarousel(0);
 startCarousel();
