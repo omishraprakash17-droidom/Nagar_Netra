@@ -217,11 +217,14 @@
       height:100vh; height:100svh; min-height:100svh; margin:0; padding:0;
       overflow:hidden; border:0; border-radius:0; background:#000; box-shadow:none;
     }
-    body.intro-only .intro-card::before, body.intro-only .intro-video::after,
+    body.intro-only .intro-card::before,
     body.intro-only .intro-fallback-art,
     body.intro-only .intro-badge, body.intro-only .intro-bottom { display:none !important; }
+    /* Keep the video as the full-bleed background; its overlay darkens the left for readable copy. */
+    body.intro-only .intro-video { z-index:0; }
+    body.intro-only .intro-video::after { display:block; content:""; }
     body.intro-only #introVideo {
-      position:absolute; inset:0; display:block; width:100%; height:100%;
+      position:absolute; z-index:0; inset:0; display:block; width:100%; height:100%;
       max-width:none; max-height:none; object-fit:cover; object-position:center center;
       margin:0; padding:0; border:0; border-radius:0; opacity:1;
       background:#000; pointer-events:none;
