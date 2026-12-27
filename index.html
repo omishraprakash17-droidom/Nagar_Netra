@@ -450,6 +450,233 @@
       body.category-mode #carouselHint { padding-bottom:14px; }
     }
 
+  
+    /* Full-bleed, premium category experience */
+    body.category-mode {
+      width:100%;
+      min-height:100vh;
+      min-height:100svh;
+      overflow-x:hidden;
+      background:
+        radial-gradient(ellipse at 50% 36%, color-mix(in srgb, var(--category-glow) 24%, transparent), transparent 58%),
+        linear-gradient(132deg, var(--category-start) 0%, var(--category-end) 100%);
+      background-attachment:fixed;
+      transition:background 850ms cubic-bezier(.2,.75,.18,1);
+    }
+    body.category-mode::before {
+      opacity:.12;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+      background-size:64px 64px;
+      mask-image:radial-gradient(ellipse at 50% 45%,black 8%,transparent 82%);
+    }
+    body.category-mode .wrap { min-height:100vh; min-height:100svh; }
+    body.category-mode header {
+      height:var(--header-height);
+      background:linear-gradient(180deg,rgba(4,8,15,.30),rgba(4,8,15,.04));
+      border-bottom:1px solid rgba(255,255,255,.14);
+      box-shadow:0 12px 40px rgba(0,0,0,.08);
+      backdrop-filter:blur(22px) saturate(145%);
+      -webkit-backdrop-filter:blur(22px) saturate(145%);
+    }
+    body.category-mode header .brand > div:last-child > .muted {
+      color:rgba(255,255,255,.68);
+      letter-spacing:.015em;
+    }
+    body.category-mode .brand-mark {
+      border-radius:15px;
+      background:linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,.08));
+      border:1px solid rgba(255,255,255,.34);
+      box-shadow:0 12px 32px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.35);
+      backdrop-filter:blur(16px);
+    }
+    body.category-mode #health {
+      color:rgba(255,255,255,.9);
+      border-color:rgba(255,255,255,.22);
+      background:rgba(255,255,255,.10);
+      backdrop-filter:blur(16px);
+    }
+    body.category-mode #reportFlow {
+      display:flex;
+      flex-direction:column;
+      width:100%;
+      min-height:calc(100vh - var(--header-height));
+      min-height:calc(100svh - var(--header-height));
+      padding:0;
+      background:transparent;
+    }
+    body.category-mode .category-intro {
+      padding-top:clamp(30px,5vh,60px);
+      padding-bottom:clamp(8px,2vh,18px);
+    }
+    body.category-mode .category-intro .eyebrow {
+      color:rgba(255,255,255,.72);
+      letter-spacing:.30em;
+      font-size:10px;
+      text-shadow:0 2px 18px rgba(0,0,0,.12);
+    }
+    body.category-mode .category-intro h2 {
+      font-size:clamp(30px,4.3vw,54px);
+      font-weight:780;
+      letter-spacing:-.06em;
+      text-shadow:0 8px 34px rgba(0,0,0,.18);
+    }
+    body.category-mode .category-intro p:last-child {
+      color:rgba(255,255,255,.80);
+      letter-spacing:.015em;
+    }
+    body.category-mode .carousel {
+      flex:1 1 auto;
+      width:100%;
+      min-height:390px;
+      height:auto;
+      margin:0;
+      border:0;
+      border-radius:0;
+      background:transparent;
+      box-shadow:none;
+      isolation:isolate;
+    }
+    body.category-mode .carousel .slide {
+      align-items:center;
+      justify-content:center;
+      padding:26px 24px 58px;
+      background-color:transparent;
+      background-size:cover;
+      background-position:center;
+    }
+    body.category-mode .carousel .slide::before {
+      inset:-12%;
+      opacity:.22;
+      background:
+        radial-gradient(ellipse at 50% 48%,rgba(255,255,255,.18),transparent 48%),
+        radial-gradient(ellipse at 50% 100%,rgba(0,0,0,.16),transparent 62%),
+        repeating-linear-gradient(132deg,transparent 0 68px,rgba(255,255,255,.075) 69px 70px,transparent 71px 140px);
+    }
+    body.category-mode .carousel .slide::after {
+      background:linear-gradient(180deg,rgba(4,8,15,.015),rgba(4,8,15,.09));
+    }
+    body.category-mode .carousel .slide-content {
+      width:min(900px,92vw);
+      max-width:900px;
+      padding:20px 28px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      text-align:center;
+      animation:categoryFloatIn .75s cubic-bezier(.18,.78,.2,1) both;
+    }
+    body.category-mode .carousel .slide-content .emoji {
+      width:clamp(94px,10vw,138px);
+      height:clamp(94px,10vw,138px);
+      margin:0 auto 28px;
+      display:grid;
+      place-items:center;
+      border:1px solid rgba(255,255,255,.42);
+      border-radius:34px;
+      background:linear-gradient(145deg,rgba(255,255,255,.27),rgba(255,255,255,.075));
+      box-shadow:0 26px 76px rgba(0,0,0,.20),inset 0 1px rgba(255,255,255,.35);
+      font-size:clamp(48px,6vw,76px);
+      backdrop-filter:blur(22px) saturate(135%);
+      -webkit-backdrop-filter:blur(22px) saturate(135%);
+    }
+    body.category-mode .slide-kicker {
+      margin-bottom:14px;
+      color:rgba(255,255,255,.76);
+      font-size:10px;
+      font-weight:800;
+      letter-spacing:.30em;
+      text-transform:uppercase;
+    }
+    body.category-mode .carousel .slide-content h3 {
+      max-width:940px;
+      margin:0 0 14px;
+      color:#fff;
+      font-size:clamp(38px,6.1vw,78px);
+      line-height:.98;
+      letter-spacing:-.068em;
+      font-weight:800;
+      text-wrap:balance;
+      text-shadow:0 10px 38px rgba(0,0,0,.20);
+    }
+    body.category-mode .carousel .slide-content small {
+      max-width:620px;
+      color:rgba(255,255,255,.84);
+      font-size:clamp(14px,1.4vw,18px);
+      line-height:1.7;
+    }
+    body.category-mode .slide-action {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-height:52px;
+      margin-top:32px;
+      padding:14px 24px;
+      border:1px solid rgba(255,255,255,.46);
+      border-radius:999px;
+      color:#fff;
+      background:linear-gradient(145deg,rgba(255,255,255,.25),rgba(255,255,255,.09));
+      box-shadow:0 16px 42px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.24);
+      font-size:13px;
+      font-weight:750;
+      letter-spacing:.025em;
+      backdrop-filter:blur(18px);
+      -webkit-backdrop-filter:blur(18px);
+    }
+    body.category-mode .slide-action:hover {
+      transform:translateY(-3px);
+      background:rgba(255,255,255,.30);
+      box-shadow:0 22px 52px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.3);
+    }
+    body.category-mode .carousel .nav-arrow {
+      width:50px;
+      height:50px;
+      border:1px solid rgba(255,255,255,.30);
+      color:#fff;
+      background:rgba(255,255,255,.13);
+      box-shadow:0 12px 34px rgba(0,0,0,.16);
+      backdrop-filter:blur(18px);
+      -webkit-backdrop-filter:blur(18px);
+    }
+    body.category-mode .carousel .nav-arrow:hover { background:rgba(255,255,255,.27); }
+    body.category-mode .carousel .dots { bottom:22px; gap:9px; }
+    body.category-mode .carousel .dot {
+      width:7px;
+      height:7px;
+      background:rgba(255,255,255,.42);
+      box-shadow:0 1px 6px rgba(0,0,0,.12);
+    }
+    body.category-mode .carousel .dot.active {
+      width:28px;
+      background:#fff;
+      box-shadow:0 0 16px rgba(255,255,255,.36);
+    }
+    body.category-mode #carouselHint {
+      padding:0 16px 22px;
+      color:rgba(255,255,255,.66);
+      letter-spacing:.07em;
+      text-transform:uppercase;
+      font-size:10px;
+    }
+    @keyframes categoryFloatIn {
+      from { opacity:0; transform:translate3d(0,18px,0) scale(.985); filter:blur(5px); }
+      to { opacity:1; transform:translate3d(0,0,0) scale(1); filter:blur(0); }
+    }
+    @media(max-width:600px) {
+      body.category-mode .category-intro { padding:25px 18px 4px; }
+      body.category-mode .category-intro h2 { font-size:clamp(30px,8.3vw,40px); }
+      body.category-mode .carousel { min-height:calc(100svh - var(--header-height) - 154px); }
+      body.category-mode .carousel .slide { padding:18px 12px 52px; }
+      body.category-mode .carousel .slide-content { width:100%; padding:12px 20px; }
+      body.category-mode .carousel .slide-content .emoji { width:92px; height:92px; margin-bottom:22px; border-radius:27px; font-size:48px; }
+      body.category-mode .carousel .slide-content h3 { font-size:clamp(34px,9.5vw,48px); }
+      body.category-mode .carousel .slide-content small { font-size:14px; }
+      body.category-mode .slide-action { margin-top:25px; }
+      body.category-mode .carousel .nav-arrow { width:41px; height:41px; }
+      body.category-mode #carouselHint { padding-bottom:15px; }
+    }
+
   </style>
 </head>
 <body class="intro-only">
