@@ -607,7 +607,7 @@ $("findAuthorityBtn").addEventListener("click", async () => {
   };
 
   if (!navigator.geolocation) {
-    $("authorityResults").textContent = "This browser does not support GPS. Set the map pin manually first.";
+    $("authorityResults").textContent = "This browser does not support GPS. Enter the latitude and longitude manually.";
     $("authorityResults").classList.remove("hidden");
     return;
   }
