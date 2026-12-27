@@ -218,7 +218,7 @@
       overflow:hidden; border:0; border-radius:0; background:#000; box-shadow:none;
     }
     body.intro-only .intro-card::before, body.intro-only .intro-video::after,
-    body.intro-only .intro-fallback-art, body.intro-only .intro-copy,
+    body.intro-only .intro-fallback-art,
     body.intro-only .intro-badge, body.intro-only .intro-bottom { display:none !important; }
     body.intro-only #introVideo {
       position:absolute; inset:0; display:block; width:100%; height:100%;
@@ -677,6 +677,133 @@
       body.category-mode #carouselHint { padding-bottom:15px; }
     }
 
+
+    /* Cinematic left-side hero copy over the full-screen intro video */
+    body.intro-only .intro-video::after {
+      z-index:2;
+      background:
+        linear-gradient(90deg,rgba(4,8,14,.96) 0%,rgba(4,8,14,.87) 25%,rgba(4,8,14,.57) 45%,rgba(4,8,14,.13) 76%,rgba(4,8,14,.02) 100%),
+        linear-gradient(0deg,rgba(4,8,14,.28),transparent 34%,rgba(4,8,14,.12));
+    }
+    body.intro-only .intro-copy {
+      display:block;
+      position:absolute;
+      z-index:5;
+      left:clamp(26px,7vw,112px);
+      top:50%;
+      width:min(590px,46vw);
+      max-width:590px;
+      transform:translateY(-50%);
+      pointer-events:auto;
+      text-align:left;
+      animation:introCopyReveal 1s cubic-bezier(.18,.78,.2,1) both;
+    }
+    .intro-copy .intro-kicker {
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      margin:0 0 20px;
+      color:#b9dfff;
+      font-size:10px;
+      font-weight:850;
+      letter-spacing:.28em;
+      text-transform:uppercase;
+    }
+    .intro-copy .intro-kicker::before {
+      content:"";
+      display:block;
+      width:28px;
+      height:1px;
+      background:#8ccaff;
+      box-shadow:0 0 12px rgba(140,202,255,.85);
+    }
+    .intro-copy .intro-title {
+      margin:0 0 20px;
+      max-width:650px;
+      color:#fff;
+      font-size:clamp(46px,6.2vw,82px);
+      font-weight:820;
+      line-height:.96;
+      letter-spacing:-.072em;
+      text-wrap:balance;
+      text-shadow:0 8px 38px rgba(0,0,0,.34);
+    }
+    .intro-copy .intro-title::after { display:none; }
+    .intro-copy .intro-title span {
+      color:#9bd8ff;
+      text-shadow:0 0 32px rgba(95,177,255,.25);
+    }
+    .intro-copy .intro-description {
+      max-width:460px;
+      margin:0 0 28px;
+      color:rgba(239,246,255,.83);
+      font-size:clamp(14px,1.2vw,17px);
+      line-height:1.72;
+      letter-spacing:.005em;
+    }
+    .intro-copy .intro-actions { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+    .intro-copy .intro-primary {
+      display:inline-flex;
+      align-items:center;
+      gap:20px;
+      min-height:54px;
+      padding:0 21px;
+      border:1px solid rgba(255,255,255,.24);
+      border-radius:999px;
+      color:#07121e;
+      background:linear-gradient(135deg,#d9f0ff,#83caff);
+      box-shadow:0 14px 34px rgba(34,132,214,.22),inset 0 1px rgba(255,255,255,.8);
+      font-size:13px;
+      font-weight:800;
+      letter-spacing:.01em;
+    }
+    .intro-copy .intro-primary span { font-size:19px; transition:transform .2s ease; }
+    .intro-copy .intro-primary:hover span { transform:translateX(4px); }
+    .intro-copy .intro-note {
+      color:rgba(235,244,255,.72);
+      font-size:11px;
+      letter-spacing:.015em;
+    }
+    .intro-copy .intro-note::before {
+      content:"";
+      display:inline-block;
+      width:6px;
+      height:6px;
+      margin:0 8px 1px 0;
+      border-radius:50%;
+      background:#8dd7b5;
+      box-shadow:0 0 12px rgba(141,215,181,.85);
+    }
+    @keyframes introCopyReveal {
+      from { opacity:0; transform:translate3d(-18px,-47%,0); filter:blur(8px); }
+      to { opacity:1; transform:translate3d(0,-50%,0); filter:blur(0); }
+    }
+    @media(max-width:760px) {
+      body.intro-only .intro-video::after {
+        background:
+          linear-gradient(0deg,rgba(4,8,14,.95) 0%,rgba(4,8,14,.80) 34%,rgba(4,8,14,.18) 77%,rgba(4,8,14,.12) 100%),
+          linear-gradient(90deg,rgba(4,8,14,.34),transparent 100%);
+      }
+      body.intro-only .intro-copy {
+        left:22px;
+        right:22px;
+        top:auto;
+        bottom:clamp(38px,8vh,76px);
+        width:auto;
+        max-width:560px;
+        transform:none;
+      }
+      .intro-copy .intro-kicker { margin-bottom:14px; font-size:9px; letter-spacing:.2em; }
+      .intro-copy .intro-title { margin-bottom:14px; font-size:clamp(42px,10.8vw,60px); }
+      .intro-copy .intro-description { margin-bottom:20px; font-size:14px; line-height:1.55; max-width:430px; }
+      .intro-copy .intro-actions { gap:11px; }
+      .intro-copy .intro-primary { min-height:48px; padding:0 17px; }
+      .intro-copy .intro-note { font-size:10px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      body.intro-only .intro-copy { animation:none; }
+    }
+
   </style>
 </head>
 <body class="intro-only">
@@ -694,6 +821,15 @@
           <source src="/intro.mp4" type="video/mp4">
           <source src="https://raw.githubusercontent.com/omishraprakash17-droidom/Nagar_Netra/main/intro.mp4" type="video/mp4">
         </video>
+      </div>
+      <div class="intro-copy" aria-label="NagarNetra introduction">
+        <p class="intro-kicker">Civic reporting, reimagined</p>
+        <h2 class="intro-title">Better streets<br><span>begin with</span><br>one report.</h2>
+        <p class="intro-description">Spot a civic issue? Turn what you see on your street into a clear report that can reach the right public authority. Your neighbourhood deserves to be heard.</p>
+        <div class="intro-actions">
+          <button class="intro-primary" id="introStartBtn" type="button">Start reporting <span aria-hidden="true">→</span></button>
+          <span class="intro-note">Watch the story · continues automatically</span>
+        </div>
       </div>
     </div>
   </section>
@@ -839,6 +975,12 @@ function revealCategories() {
     transitionScreen.classList.remove("leaving");
   }, 1450);
 }
+
+const introStartButton = $("introStartBtn");
+introStartButton.addEventListener("click", () => {
+  introVideo.pause();
+  revealCategories();
+});
 
 // The intro plays once. The end of the video triggers the actual category carousel.
 introVideo.addEventListener("ended", revealCategories);
