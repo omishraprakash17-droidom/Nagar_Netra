@@ -199,41 +199,83 @@
       }
     }
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; } }
+
+    /* Full-screen intro: no header, title, controls, badge or footer over the video. */
+    html, body { margin:0; width:100%; min-height:100%; }
+    body.intro-only { width:100vw; height:100vh; height:100svh; overflow:hidden; background:#000; }
+    body.intro-only .wrap { width:100vw; height:100vh; height:100svh; margin:0; overflow:hidden; }
+    body.intro-only header { display:none !important; }
+    body.intro-only #introScreen {
+      position:fixed; z-index:90; inset:0; display:block;
+      width:100vw; height:100vh; height:100svh; min-height:100svh;
+      margin:0; padding:0; overflow:hidden; background:#000;
+      opacity:1; transform:scale(1); filter:blur(0);
+      transition:opacity .82s cubic-bezier(.22,.72,.24,1), transform .95s cubic-bezier(.22,.72,.24,1), filter .82s ease;
+    }
+    body.intro-only .intro-card, body.intro-only .intro-video {
+      position:absolute; inset:0; display:block; width:100vw;
+      height:100vh; height:100svh; min-height:100svh; margin:0; padding:0;
+      overflow:hidden; border:0; border-radius:0; background:#000; box-shadow:none;
+    }
+    body.intro-only .intro-card::before, body.intro-only .intro-video::after,
+    body.intro-only .intro-fallback-art, body.intro-only .intro-copy,
+    body.intro-only .intro-badge, body.intro-only .intro-bottom { display:none !important; }
+    body.intro-only #introVideo {
+      position:absolute; inset:0; display:block; width:100%; height:100%;
+      max-width:none; max-height:none; object-fit:cover; object-position:center center;
+      margin:0; padding:0; border:0; border-radius:0; opacity:1;
+      background:#000; pointer-events:none;
+    }
+    body.intro-only #introScreen.leaving {
+      opacity:0; transform:scale(1.055); filter:blur(9px); pointer-events:none;
+    }
+    body.report-active header { position:relative; }
+    .transition-screen {
+      position:fixed; z-index:100; inset:0; display:grid; place-items:center;
+      overflow:hidden; opacity:1; pointer-events:none;
+      background:transparent; transition:opacity .5s ease;
+    }
+    .transition-screen::before {
+      content:""; position:absolute; inset:-4%;
+      background:radial-gradient(circle at 50% 50%, rgba(133,190,255,.96) 0%, rgba(55,101,177,.92) 19%, rgba(17,29,54,.99) 49%, #090e16 76%);
+      clip-path:circle(0% at 50% 50%);
+      animation:nagarPortalReveal 1.12s cubic-bezier(.2,.78,.2,1) forwards;
+    }
+    .transition-wipe { display:none; }
+    .transition-screen.leaving { opacity:0; }
+    @keyframes nagarPortalReveal {
+      0% { clip-path:circle(0% at 50% 50%); filter:brightness(1.6); }
+      65% { clip-path:circle(78% at 50% 50%); filter:brightness(1.18); }
+      100% { clip-path:circle(150% at 50% 50%); filter:brightness(1); }
+    }
+    @media(max-width:600px) { body.intro-only #introVideo { object-fit:cover; } }
+    @media(prefers-reduced-motion:reduce) {
+      body.intro-only #introScreen, .transition-screen { transition-duration:.01ms; }
+      .transition-screen::before { animation-duration:.01ms; clip-path:circle(150% at 50% 50%); }
+    }
+
   </style>
 </head>
-<body>
+<body class="intro-only">
 <div class="wrap">
   <header>
     <div class="brand"><div class="brand-mark">🏙️</div><div><h1>NagarNetra</h1><div class="muted">Smart civic reporting for better neighbourhoods</div></div></div>
     <span id="health" class="muted">Checking backend…</span>
   </header>
 
-  <section id="introScreen" class="intro-screen" aria-labelledby="introTitle">
+  <section id="introScreen" class="intro-screen" aria-label="NagarNetra animated introduction">
     <div class="intro-card">
       <div class="intro-video">
-          <div class="intro-fallback-art" aria-hidden="true"><div class="intro-fallback-core"></div></div>
-          <video id="introVideo" autoplay muted playsinline preload="auto" aria-label="NagarNetra animated street-to-report walkthrough">
+        <video id="introVideo" autoplay muted playsinline preload="auto" aria-label="Animated NagarNetra street-to-report story">
           <source src="/intro.mp4" type="video/mp4">
           <source src="https://raw.githubusercontent.com/omishraprakash17-droidom/Nagar_Netra/main/intro.mp4" type="video/mp4">
-          Your browser does not support video playback.
         </video>
-        <span class="intro-badge">NagarNetra civic network</span>
-        <div class="intro-copy">
-          <p class="eyebrow">A clearer city starts with you</p>
-          <h2 id="introTitle">See it. Report it. Improve it.</h2>
-          <p>Capture a civic issue, add its location, and prepare a clear report for the right authority.</p>
-          <div class="intro-actions">
-            <button id="startReportBtn" type="button">Skip intro · Explore categories&nbsp; →</button>
-            <button id="introToggle" class="intro-toggle" type="button">Pause animation</button>
-          </div>
-        </div>
       </div>
-      <div class="intro-bottom">Fast, location-aware reporting · human review before submission</div>
     </div>
   </section>
 
   <section id="transitionScreen" class="transition-screen hidden" aria-hidden="true">
-    <div class="transition-art"><div class="transition-core">🏙️</div><div class="transition-label">Choose the issue you spotted</div></div>
+    <div class="transition-wipe" aria-hidden="true"></div>
   </section>
 
   <main id="reportFlow" class="hidden">
@@ -351,64 +393,52 @@ function revealCategories() {
   if (introSequenceStarted) return;
   introSequenceStarted = true;
   if (introVideo) introVideo.pause();
+
+  // Reveal the real reporting screen underneath the portal transition.
+  document.body.classList.remove("intro-only");
+  document.body.classList.add("report-active");
+  reportFlow.classList.remove("hidden");
+  reportFlow.classList.add("reveal");
+  goStep(0);
+
   introScreen.classList.add("leaving");
   transitionScreen.classList.remove("hidden");
   transitionScreen.setAttribute("aria-hidden", "false");
-  setTimeout(() => {
+
+  window.setTimeout(() => {
     introScreen.classList.add("hidden");
-    document.body.classList.add("report-active");
-    reportFlow.classList.remove("hidden");
-    reportFlow.classList.add("reveal");
     transitionScreen.classList.add("leaving");
-    goStep(0);
-    setTimeout(() => {
-      transitionScreen.classList.add("hidden");
-      transitionScreen.classList.remove("leaving");
-    }, 500);
-  }, 1200);
+  }, 850);
+
+  window.setTimeout(() => {
+    transitionScreen.classList.add("hidden");
+    transitionScreen.classList.remove("leaving");
+  }, 1450);
 }
 
-$("startReportBtn").addEventListener("click", revealCategories);
-function syncIntroToggle() {
-  $("introToggle").textContent = introVideo.paused ? "Play animation" : "Pause animation";
-}
-
-$("introToggle").addEventListener("click", () => {
-  if (introVideo.paused) {
-    introVideo.play().catch(() => {
-      $("introToggle").textContent = "Play animation";
-    });
-  } else {
-    introVideo.pause();
-  }
-});
-
-introVideo.addEventListener("play", syncIntroToggle);
-introVideo.addEventListener("playing", () => {
-  document.querySelector(".intro-video").classList.add("has-video");
-});
-introVideo.addEventListener("pause", syncIntroToggle);
-introVideo.addEventListener("error", () => {
-  document.querySelector(".intro-video").classList.remove("has-video");
-  introVideo.classList.add("video-unavailable");
-  $("introToggle").textContent = "Video unavailable";
-});
-introVideo.addEventListener("canplay", () => {
-  introVideo.classList.remove("video-unavailable");
-  syncIntroToggle();
-});
-
-// When the animated story reaches the phone-to-website transition, reveal
-// the real NagarNetra category carousel from this page (not generated text).
+// The intro plays once. The end of the video triggers the actual category carousel.
 introVideo.addEventListener("ended", revealCategories);
 
-// Attempt muted autoplay; browsers that block it leave the manual Play control available.
+// Fail open to the real website if the video cannot load or autoplay.
+const introLoadFallback = window.setTimeout(() => {
+  if (introVideo.readyState < 2) revealCategories();
+}, 12000);
+introVideo.addEventListener("loadeddata", () => {
+  window.clearTimeout(introLoadFallback);
+}, {once: true});
+introVideo.addEventListener("error", revealCategories, {once: true});
+
 const introAutoplay = introVideo.play();
 if (introAutoplay && typeof introAutoplay.catch === "function") {
-  introAutoplay.catch(() => {
-    $("introToggle").textContent = "Play animation";
-  });
+  introAutoplay.catch(() => revealCategories());
 }
+
+// Escape is an invisible keyboard shortcut to skip the intro.
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && document.body.classList.contains("intro-only")) {
+    revealCategories();
+  }
+});
 function goStep(n) {
   if (!Number.isInteger(n) || n < 0 || n > 4) return;
   if (n > STATE.currentStep + 1) return;
