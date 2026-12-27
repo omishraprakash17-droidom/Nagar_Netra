@@ -4,14 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NagarNetra — Civic Issue Reporting</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <style>
-    :root { --bg:#07111f; --card:rgba(16,29,49,.88); --card2:#142641; --text:#f4f8ff; --muted:#9eb1ca; --accent:#53a7ff; --accent-2:#8c7cff; --ok:#36d399; --bad:#ef4444; --line:rgba(145,177,220,.18); }
+    :root { --bg:#0c1117; --card:#151c24; --card2:#1c2631; --text:#edf2f7; --muted:#9aa8b7; --accent:#9aaec2; --accent-2:#687b90; --ok:#42b883; --bad:#ef4444; --line:rgba(166,184,202,.15); }
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; }
-    body { margin:0; padding:0; min-height:100vh; font-family:Segoe UI,system-ui,sans-serif; color:var(--text); background:radial-gradient(circle at 12% 0%, rgba(48,104,190,.25), transparent 34%), radial-gradient(circle at 92% 8%, rgba(119,83,213,.18), transparent 30%), var(--bg); }
-    body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.2; background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px); background-size:42px 42px; mask-image:linear-gradient(to bottom, black, transparent 72%); }
+    body { margin:0; padding:0; min-height:100vh; font-family:Segoe UI,system-ui,sans-serif; color:var(--text); background:radial-gradient(circle at 10% 0%, rgba(113,139,164,.12), transparent 32%), var(--bg); }
+    body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.08; background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px); background-size:48px 48px; mask-image:linear-gradient(to bottom, black, transparent 72%); }
     .wrap { width:100%; margin:auto; position:relative; }
     header,.row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
     header { width:min(1180px,100%); margin:0 auto; padding:18px 30px; }
@@ -22,13 +20,7 @@
     h2::after { content:""; display:block; width:36px; height:3px; margin-top:8px; border-radius:99px; background:linear-gradient(90deg,var(--accent),var(--accent-2)); }
     .muted,small { color:var(--muted); }
     #health { padding:7px 11px; border:1px solid var(--line); border-radius:999px; background:rgba(13,26,45,.7); font-size:12px; }
-    .panel { background:var(--card); backdrop-filter:blur(12px); border:1px solid var(--line); border-radius:20px; padding:20px; margin-bottom:16px; box-shadow:0 18px 50px rgba(0,0,0,.14); }
-    .stepper { display:flex; gap:8px; margin-bottom:20px; padding:5px; overflow-x:auto; border:1px solid var(--line); border-radius:16px; background:rgba(12,24,42,.72); scrollbar-width:none; }
-    .stepper::-webkit-scrollbar { display:none; }
-    .step-chip { flex:1 0 145px; padding:11px 12px; border-radius:11px; background:transparent; color:var(--muted); text-align:center; border:1px solid transparent; white-space:nowrap; transition:background .25s ease,color .25s ease,transform .25s ease; }
-    .step-chip:hover { color:var(--text); transform:translateY(-1px); }
-    .step-chip.active { color:white; background:linear-gradient(135deg,rgba(49,124,223,.95),rgba(92,83,198,.95)); box-shadow:0 8px 20px rgba(46,112,215,.22); }
-    .step-chip.done { color:#b9f6dd; border-color:rgba(54,211,153,.45); }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; margin-bottom:16px; box-shadow:0 12px 32px rgba(0,0,0,.16); }
     button,input,select { font:inherit; border-radius:11px; padding:11px 13px; }
     button { border:0; background:linear-gradient(135deg,#4e9eff,#6678ed); color:white; cursor:pointer; font-weight:700; transition:transform .2s ease,box-shadow .2s ease,filter .2s ease; }
     button:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 9px 22px rgba(55,125,226,.25); filter:brightness(1.06); }
@@ -37,7 +29,9 @@
     input,select { width:100%; color:var(--text); background:rgba(20,38,65,.82); border:1px solid var(--line); outline:none; }
     input:focus,select:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(83,167,255,.13); }
     .row > input,.row > select { flex:1; min-width:190px; }
-    .map { height:300px; border-radius:14px; margin:14px 0; overflow:hidden; border:1px solid var(--line); }
+    .location-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:14px 0 8px; }
+    .location-grid label { display:grid; gap:7px; color:var(--muted); font-size:13px; font-weight:600; }
+    @media(max-width:600px) { .location-grid { grid-template-columns:1fr; } }
     .dropzone { border:2px dashed #46668f; border-radius:14px; padding:30px; text-align:center; cursor:pointer; background:linear-gradient(135deg,rgba(21,46,78,.85),rgba(20,38,65,.7)); transition:border-color .2s ease,background .2s ease; }
     .dropzone:hover,.dropzone.drag { border-color:var(--accent); background:rgba(30,65,110,.75); }
     .hidden { display:none !important; }
@@ -124,7 +118,7 @@
     <div class="intro-card">
       <div class="intro-video">
           <div class="intro-fallback-art" aria-hidden="true"><div class="intro-fallback-core"></div></div>
-          <video id="introVideo" autoplay muted loop playsinline preload="auto" aria-label="NagarNetra animated introduction">
+          <video id="introVideo" muted loop playsinline preload="none" aria-label="NagarNetra animated introduction">
           <source src="intro.mp4" type="video/mp4">
           Your browser does not support video playback.
         </video>
@@ -135,7 +129,7 @@
           <p>Capture a civic issue, add its location, and prepare a clear report for the right authority.</p>
           <div class="intro-actions">
             <button id="startReportBtn" type="button">Start a new report&nbsp; →</button>
-            <button id="introToggle" class="intro-toggle" type="button">Pause motion</button>
+            <button id="introToggle" class="intro-toggle" type="button">Play motion</button>
           </div>
         </div>
       </div>
@@ -148,14 +142,6 @@
   </section>
 
   <main id="reportFlow" class="hidden">
-  <nav class="stepper" aria-label="Report steps">
-    <div class="step-chip active" data-step="0">1 · Category</div>
-    <div class="step-chip" data-step="1">2 · Location</div>
-    <div class="step-chip" data-step="2">3 · Image analysis</div>
-    <div class="step-chip" data-step="3">4 · Review</div>
-    <div class="step-chip" data-step="4">5 · Submit</div>
-  </nav>
-
   <section id="step-0">
     <div class="category-intro"><p class="eyebrow">Start a new report</p><h2>Select the issue category</h2><p class="muted">Choose the civic issue that best matches what you see.</p></div>
     <div class="carousel" id="categoryCarousel" role="region" aria-label="Civic issue categories">
@@ -179,8 +165,15 @@
         <button id="gpsBtn" class="secondary" type="button">Use my GPS</button>
         <input id="landmark" placeholder="Landmark or area (optional)">
       </div>
-      <div id="map" class="map"></div>
-      <p id="coords" class="muted">21.1938, 81.3509</p>
+      <div class="location-grid">
+        <label for="latitude">Latitude
+          <input id="latitude" type="number" min="-90" max="90" step="any" value="21.1938" inputmode="decimal">
+        </label>
+        <label for="longitude">Longitude
+          <input id="longitude" type="number" min="-180" max="180" step="any" value="81.3509" inputmode="decimal">
+        </label>
+      </div>
+      <p id="coords" class="muted">Selected coordinates: 21.1938, 81.3509</p>
       <div class="row"><button class="secondary" data-nav="0">Back</button><button data-nav="2">Continue</button></div>
     </div>
   </section>
@@ -241,12 +234,12 @@
   </main>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-const API_BASE_URL = (location.protocol === "file:" || location.hostname.endsWith("github.io"))
-  ? "https://nagar-netra.onrender.com"
-  : "";
+const API_BASE_URL = (
+  location.protocol === "file:" ||
+  location.hostname.endsWith("github.io") ||
+  location.hostname.endsWith("netlify.app")
+) ? "https://nagar-netra.onrender.com" : "";
 const apiUrl = path => `${API_BASE_URL}${path}`;
 const STATE = {
   category: null, landmark: "", lat: 21.1938, lng: 81.3509, areaName: "",
@@ -258,12 +251,10 @@ const introScreen = $("introScreen");
 const transitionScreen = $("transitionScreen");
 const reportFlow = $("reportFlow");
 let introSequenceStarted = false;
-let introAutoTimer = null;
 
 function revealCategories() {
   if (introSequenceStarted) return;
   introSequenceStarted = true;
-  if (introAutoTimer) clearTimeout(introAutoTimer);
   if (introVideo) introVideo.pause();
   introScreen.classList.add("leaving");
   transitionScreen.classList.remove("hidden");
@@ -281,15 +272,6 @@ function revealCategories() {
   }, 1200);
 }
 
-function scheduleIntroAdvance() {
-  if (introSequenceStarted) return;
-  if (introAutoTimer) clearTimeout(introAutoTimer);
-  const duration = Number.isFinite(introVideo?.duration) && introVideo.duration > 0
-    ? Math.min(introVideo.duration * 1000 + 700, 15000)
-    : 9000;
-  introAutoTimer = setTimeout(revealCategories, duration);
-}
-
 $("startReportBtn").addEventListener("click", revealCategories);
 $("introToggle").addEventListener("click", () => {
   if (introVideo.paused) {
@@ -300,8 +282,6 @@ $("introToggle").addEventListener("click", () => {
     $("introToggle").textContent = "Play motion";
   }
 });
-introVideo.addEventListener("loadedmetadata", scheduleIntroAdvance);
-introVideo.addEventListener("ended", revealCategories);
 introVideo.addEventListener("error", () => {
   introVideo.classList.add("video-unavailable");
   $("introToggle").textContent = "Animated preview active";
@@ -309,8 +289,6 @@ introVideo.addEventListener("error", () => {
 introVideo.addEventListener("canplay", () => {
   introVideo.classList.remove("video-unavailable");
 });
-scheduleIntroAdvance();
-
 function goStep(n) {
   if (!Number.isInteger(n) || n < 0 || n > 4) return;
   if (n > STATE.currentStep + 1) return;
@@ -323,18 +301,9 @@ function goStep(n) {
   }
   document.querySelectorAll("section[id^='step-']").forEach(s => s.classList.add("hidden"));
   $("step-" + n).classList.remove("hidden");
-  document.querySelectorAll(".step-chip").forEach((chip, i) => {
-    chip.classList.toggle("active", i === n);
-    chip.classList.toggle("done", i < n);
-  });
   STATE.currentStep = n;
-  if (n === 1 && map) setTimeout(() => map.invalidateSize(), 100);
   window.scrollTo({top: 0, behavior: "smooth"});
 }
-
-document.querySelectorAll(".step-chip").forEach(chip => {
-  chip.addEventListener("click", () => goStep(Number(chip.dataset.step)));
-});
 document.querySelectorAll("[data-nav]").forEach(button => {
   button.addEventListener("click", () => goStep(Number(button.dataset.nav)));
 });
@@ -380,7 +349,7 @@ function renderCarousel(index) {
       });
     }
   });
-  dots.forEach((dot, i) => dot.classList.toggle("active", i === carouselIndex));
+  dots.querySelectorAll(".dot").forEach((dot, i) => dot.classList.toggle("active", i === carouselIndex));
 }
 
 CATEGORY_DATA.forEach((_, i) => {
@@ -462,37 +431,40 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-let map, marker;
-if (window.L) {
-  map = L.map("map").setView([STATE.lat, STATE.lng], 13);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
-  }).addTo(map);
-  marker = L.marker([STATE.lat, STATE.lng], {draggable: true}).addTo(map);
-  function setLocation(lat, lng) {
-    STATE.lat = lat; STATE.lng = lng;
-    marker.setLatLng([lat, lng]);
-    $("coords").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-  }
-  marker.on("dragend", () => {
-    const p = marker.getLatLng(); setLocation(p.lat, p.lng);
-  });
-  map.on("click", e => setLocation(e.latlng.lat, e.latlng.lng));
-} else {
-  $("map").textContent = "Map library could not load. Location defaults are still available.";
+function setLocation(lat, lng) {
+  const latitude = Number(lat);
+  const longitude = Number(lng);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
+      latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) return false;
+  STATE.lat = latitude;
+  STATE.lng = longitude;
+  $("latitude").value = latitude.toFixed(6);
+  $("longitude").value = longitude.toFixed(6);
+  $("coords").textContent = `Selected coordinates: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+  return true;
 }
+function syncManualLocation() {
+  if (!setLocation($("latitude").value, $("longitude").value)) {
+    $("coords").textContent = "Enter a valid latitude (-90 to 90) and longitude (-180 to 180).";
+  }
+}
+$("latitude").addEventListener("change", syncManualLocation);
+$("longitude").addEventListener("change", syncManualLocation);
+setLocation(STATE.lat, STATE.lng);
 
 $("gpsBtn").addEventListener("click", () => {
   if (!navigator.geolocation) return alert("Geolocation is not supported by this browser.");
+  $("gpsBtn").disabled = true;
+  $("gpsBtn").textContent = "Getting location…";
   navigator.geolocation.getCurrentPosition(pos => {
-    const {latitude, longitude} = pos.coords;
-    if (map) map.setView([latitude, longitude], 16);
-    if (marker) {
-      marker.setLatLng([latitude, longitude]);
-      STATE.lat = latitude; STATE.lng = longitude;
-    }
-    $("coords").textContent = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
-  }, err => alert(`Could not get GPS location: ${err.message}`), {enableHighAccuracy: true, timeout: 10000});
+    setLocation(pos.coords.latitude, pos.coords.longitude);
+    $("gpsBtn").disabled = false;
+    $("gpsBtn").textContent = "Use my GPS";
+  }, err => {
+    $("gpsBtn").disabled = false;
+    $("gpsBtn").textContent = "Use my GPS";
+    alert(`Could not get GPS location: ${err.message}`);
+  }, {enableHighAccuracy: true, timeout: 10000});
 });
 $("landmark").addEventListener("input", e => STATE.landmark = e.target.value);
 
@@ -500,7 +472,10 @@ async function checkHealth() {
   try {
     const response = await fetch(apiUrl("/api/health"));
     const data = await response.json();
-    $("health").textContent = data.model_loaded ? "Backend online · model loaded" : "Backend online · model not trained";
+    $("health").textContent = data.model_loaded
+      ? "Backend online · model loaded"
+      : (data.model_error ? "Backend online · AI unavailable" : "Backend online · model not trained");
+    $("health").title = data.model_error || "The backend is responding.";
   } catch {
     $("health").textContent = "Backend unavailable";
   }
@@ -639,18 +614,12 @@ $("findAuthorityBtn").addEventListener("click", async () => {
   button.disabled = true;
   button.textContent = "Getting GPS…";
   navigator.geolocation.getCurrentPosition(pos => {
-    STATE.lat = pos.coords.latitude;
-    STATE.lng = pos.coords.longitude;
-    if (map && marker) {
-      marker.setLatLng([STATE.lat, STATE.lng]);
-      map.setView([STATE.lat, STATE.lng], 15);
-    }
-    $("coords").textContent = `${STATE.lat.toFixed(5)}, ${STATE.lng.toFixed(5)}`;
+    setLocation(pos.coords.latitude, pos.coords.longitude);
     runLookup();
   }, err => {
     button.disabled = false;
     button.textContent = "📍 Find nearby official email using GPS";
-    $("authorityResults").textContent = `GPS unavailable: ${err.message}. Allow location permission or set the map pin manually.`;
+    $("authorityResults").textContent = `GPS unavailable: ${err.message}. Allow location permission or enter the coordinates manually`;
     $("authorityResults").classList.remove("hidden");
   }, {enableHighAccuracy: true, timeout: 12000});
 });
@@ -686,6 +655,7 @@ $("submitBtn").addEventListener("click", async () => {
     hash.textContent = `SHA-256: ${result.application_sha256}`;
     const note = document.createElement("p");
     note.textContent = result.message;
+    const recipient = $("destinationEmail").value.trim();
     const recipientInfo = document.createElement("p");
     recipientInfo.textContent = `Gmail recipient: ${recipient || "Not selected — search using GPS or enter a verified official email."}`;
     const download = document.createElement("a");
@@ -705,7 +675,6 @@ $("submitBtn").addEventListener("click", async () => {
 
     const categoryLabel = STATE.aiData.category.replaceAll("_", " ");
     const destinationLabel = $("destinationType").selectedOptions[0].textContent;
-    const recipient = $("destinationEmail").value.trim();
     const subject = `Civic complaint: ${categoryLabel} · ${result.ref_id}`;
     const locationText = `${STATE.lat.toFixed(5)}, ${STATE.lng.toFixed(5)}${STATE.landmark ? " · " + STATE.landmark : ""}`;
     const bodyText = $("destinationType").value === "rti"
