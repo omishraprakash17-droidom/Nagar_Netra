@@ -19,7 +19,16 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib import colors
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-import tensorflow as tf
+# Configure CPU-only TensorFlow before importing it.
+os.environ.setdefault("CUDA_VISIBLE_DEVICES", "-1")
+os.environ.setdefault("TF_NUM_INTRAOP_THREADS", "1")
+os.environ.setdefault("TF_NUM_INTEROP_THREADS", "1")
+try:
+    import tensorflow as tf
+    TENSORFLOW_IMPORT_ERROR = None
+except Exception as exc:
+    tf = None
+    TENSORFLOW_IMPORT_ERROR = f"TensorFlow could not be imported: {exc}"
 
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "model_v5.keras"
@@ -31,27 +40,24 @@ IMAGE_SIZE = (128, 128)  # legacy fallback; new trainer records its size in meta
 MODEL_IMAGE_SIZE = IMAGE_SIZE
 CATEGORIES = ["potholes", "illegal_buildings", "sanitation", "garbage", "street_lights", "hanging_wires"]
 
-app = Flask(__name__, static_folder=str(BASE_DIR))
+# Never expose the whole project directory as a public static folder.
+app = Flask(__name__, static_folder=None)
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024  # 8 MB
 CORS(app)
 
 # Keep TensorFlow's CPU thread usage bounded on small Render instances.
 # These settings must be applied before model loading / first inference.
-os.environ.setdefault("CUDA_VISIBLE_DEVICES", "-1")
-os.environ.setdefault("TF_NUM_INTRAOP_THREADS", "1")
-os.environ.setdefault("TF_NUM_INTEROP_THREADS", "1")
-
-try:
-    tf.config.set_visible_devices([], "GPU")
-except Exception:
-    pass
-
-try:
-    tf.config.threading.set_intra_op_parallelism_threads(1)
-    tf.config.threading.set_inter_op_parallelism_threads(1)
-except RuntimeError:
-    # TensorFlow may already have initialized its runtime.
-    pass
+if tf is not None:
+    try:
+        tf.config.set_visible_devices([], "GPU")
+    except Exception:
+        pass
+    try:
+        tf.config.threading.set_intra_op_parallelism_threads(1)
+        tf.config.threading.set_inter_op_parallelism_threads(1)
+    except RuntimeError:
+        # TensorFlow may already have initialized its runtime.
+        pass
 
 # Load model metadata and model once when the server starts.
 model = None
@@ -63,7 +69,7 @@ if MODEL_METADATA_PATH.exists():
     except Exception as exc:
         model_load_error = f"Could not read model metadata: {exc}"
 
-if MODEL_PATH.exists():
+if MODEL_PATH.exists() and tf is not None:
     try:
         model = tf.keras.models.load_model(MODEL_PATH, compile=False)
         metadata_categories = model_metadata.get("categories")
@@ -98,6 +104,9 @@ if MODEL_PATH.exists():
         model = None
         model_load_error = str(exc)
         app.logger.exception("Model loading failed")
+elif MODEL_PATH.exists():
+    MODEL_EXPECTS_0_255 = False
+    model_load_error = TENSORFLOW_IMPORT_ERROR or "TensorFlow is not available."
 else:
     MODEL_EXPECTS_0_255 = False
     model_load_error = f"Model file not found: {MODEL_PATH.name}"
@@ -245,11 +254,21 @@ def home():
     return send_from_directory(BASE_DIR, "index.html")
 
 
+@app.route("/intro.mp4", methods=["GET"])
+def intro_video():
+    """Serve the public intro video without exposing source or model files."""
+    video_path = BASE_DIR / "intro.mp4"
+    if not video_path.is_file():
+        return jsonify({"error": "Intro video is not available."}), 404
+    return send_from_directory(BASE_DIR, "intro.mp4", mimetype="video/mp4", conditional=True)
+
+
 @app.route("/api/health", methods=["GET"])
 def health():
     return jsonify({
         "status": "ok",
         "model_loaded": model is not None,
+        "tensorflow_available": tf is not None,
         "model_error": model_load_error,
         "model_architecture": model_metadata.get("architecture", "Legacy model (metadata unavailable)"),
         "real_photo_model": model_metadata.get("synthetic_data_used") is False,
