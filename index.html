@@ -12,7 +12,7 @@
     body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.08; background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px); background-size:48px 48px; mask-image:linear-gradient(to bottom, black, transparent 72%); }
     .wrap { width:100%; margin:auto; position:relative; }
     header,.row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-    header { width:100%; height:var(--header-height); margin:0; padding:14px clamp(16px,3vw,42px); }
+    header { position:absolute; z-index:10; top:0; left:0; width:100%; height:var(--header-height); margin:0; padding:14px clamp(16px,3vw,42px); background:linear-gradient(180deg,rgba(8,13,20,.78),transparent); }
     #reportFlow { width:100%; max-width:none; margin:0; padding:clamp(20px,3vw,40px); }
     .brand { display:flex; align-items:center; gap:12px; }
     .brand-mark { width:44px; height:44px; display:grid; place-items:center; border-radius:14px; font-size:22px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); box-shadow:0 10px 28px rgba(50,126,235,.28); }
@@ -43,28 +43,30 @@
     .eyebrow { margin:0 0 7px; color:#88c5ff; font-size:11px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
     .category-intro h2 { margin-bottom:4px; }
     .category-intro p { margin:0; }
-    .intro-screen { width:100%; height:calc(100vh - var(--header-height)); height:calc(100svh - var(--header-height)); min-height:0; display:block; padding:0; }
-    .intro-card { position:relative; display:flex; flex-direction:column; width:100%; height:100%; min-height:0; overflow:hidden; border:0; border-radius:0; background:rgba(10,25,45,.78); box-shadow:none; }
+    .intro-screen { position:relative; display:block; width:100vw; height:100vh; height:100svh; min-height:100svh; margin:0; padding:0; overflow:hidden; }
+    .intro-card { position:relative; display:block; width:100vw; height:100vh; height:100svh; min-height:100svh; overflow:hidden; border:0; border-radius:0; background:#070d14; box-shadow:none; }
     .intro-card::before { content:""; position:absolute; inset:-25%; pointer-events:none; background:radial-gradient(circle at 12% 12%,rgba(83,167,255,.3),transparent 24%),radial-gradient(circle at 88% 82%,rgba(140,124,255,.28),transparent 27%); }
-    .intro-video { position:relative; flex:1; min-height:0; overflow:hidden; background:#06101c; }
+    .intro-video { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; background:#06101c; }
     .intro-fallback-art { position:absolute; inset:0; overflow:hidden; background:radial-gradient(circle at 72% 22%,rgba(102,196,255,.42),transparent 20%),linear-gradient(135deg,#0b2444,#161a53 52%,#301a57); }
     .intro-fallback-art::before,.intro-fallback-art::after { content:""; position:absolute; inset:-35%; background:repeating-linear-gradient(115deg,transparent 0 32px,rgba(159,220,255,.28) 33px 35px,transparent 36px 74px),repeating-linear-gradient(25deg,transparent 0 48px,rgba(185,147,255,.2) 49px 51px,transparent 52px 104px); transform:rotate(-12deg); animation:networkDrift 11s ease-in-out infinite alternate; }
     .intro-fallback-art::after { opacity:.55; transform:rotate(18deg) scale(1.2); animation-delay:-3s; }
     .intro-fallback-core { position:absolute; z-index:1; top:50%; left:72%; width:clamp(110px,18vw,210px); aspect-ratio:1; transform:translate(-50%,-50%); border:1px solid rgba(194,231,255,.42); border-radius:38% 62% 54% 46%; box-shadow:0 0 80px rgba(83,167,255,.35),inset 0 0 50px rgba(140,124,255,.24); animation:transitionPulse 2s ease-in-out infinite alternate; }
     .intro-fallback-core::after { content:"✦"; position:absolute; inset:0; display:grid; place-items:center; color:#d8f0ff; font-size:clamp(42px,7vw,80px); text-shadow:0 0 28px #71c7ff; }
-    .intro-video video { position:relative; z-index:1; display:block; width:100%; height:100%; object-fit:cover; opacity:.72; pointer-events:none; }
+    .intro-video video { position:absolute; z-index:1; inset:0; display:block; width:100%; height:100%; object-fit:cover; opacity:1; pointer-events:none; }
+    .intro-video.has-video .intro-fallback-art { opacity:0; transition:opacity .6s ease; }
     .intro-video video.video-unavailable { display:none; }
     .intro-video::after { content:""; position:absolute; z-index:2; inset:0; pointer-events:none; background:linear-gradient(90deg,rgba(3,10,21,.88) 0%,rgba(3,10,21,.42) 52%,rgba(3,10,21,.20) 100%),linear-gradient(0deg,rgba(3,10,21,.78),transparent 48%); }
-    .intro-copy { position:absolute; z-index:3; left:clamp(22px,6vw,64px); top:50%; max-width:520px; transform:translateY(-50%); pointer-events:auto; }
+    .intro-copy { position:absolute; z-index:3; left:clamp(22px,6vw,64px); top:54%; max-width:560px; transform:translateY(-50%); pointer-events:auto; }
     .intro-copy .eyebrow { color:#a9d8ff; }
     .intro-copy h2 { margin:0 0 14px; font-size:clamp(34px,6vw,66px); line-height:.98; letter-spacing:-.06em; }
     .intro-copy h2::after { width:58px; height:4px; margin-top:16px; }
     .intro-copy p { max-width:430px; margin:0 0 22px; color:#d4e4f7; font-size:16px; line-height:1.55; }
     .intro-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
     .intro-toggle { background:rgba(8,20,35,.62); border:1px solid rgba(255,255,255,.22); }
-    .intro-badge { position:absolute; z-index:4; right:20px; top:20px; padding:8px 11px; border:1px solid rgba(255,255,255,.18); border-radius:999px; background:rgba(5,15,28,.5); color:#d7e8fb; font-size:11px; }
+    .intro-badge { position:absolute; z-index:4; right:20px; top:calc(var(--header-height) + 12px); padding:8px 11px; border:1px solid rgba(255,255,255,.18); border-radius:999px; background:rgba(5,15,28,.5); color:#d7e8fb; font-size:11px; }
     .intro-actions button:first-child { background:linear-gradient(135deg,#4e9eff,#6678ed); }
-    .intro-bottom { padding:12px clamp(16px,3vw,42px); color:var(--muted); font-size:12px; border-top:0; background:rgba(10,25,45,.78); }
+    .intro-bottom { position:absolute; z-index:4; left:0; right:0; bottom:0; padding:16px clamp(16px,3vw,42px); color:#d5e1ed; font-size:12px; border:0; background:linear-gradient(0deg,rgba(3,9,16,.62),transparent); }
+    .report-active header { position:relative; background:#0c1117; }
     .intro-screen.leaving { opacity:0; transform:scale(.98); pointer-events:none; transition:opacity .5s ease,transform .5s ease; }
     .transition-screen { position:fixed; z-index:20; inset:0; display:grid; place-items:center; overflow:hidden; background:radial-gradient(circle at 50% 50%,#173b67 0%,#07111f 48%,#040912 100%); opacity:1; transition:opacity .45s ease; }
     .transition-screen.leaving { opacity:0; pointer-events:none; }
@@ -104,7 +106,7 @@
     .carousel .dot.active { width:23px; background:#9bd3ff; border-radius:5px; }
     .carousel .slide:focus { outline:2px solid #9bd3ff; outline-offset:-3px; }
     @keyframes networkDrift { from { transform:rotate(-8deg) translate3d(-2%,0,0) scale(1); } to { transform:rotate(-4deg) translate3d(2%,-2%,0) scale(1.08); } }
-    @media(max-width:600px) { :root { --header-height:70px; } .brand-mark { width:39px; height:39px; } header { padding:12px 16px; } #reportFlow { padding:18px 14px 28px; } h1 { font-size:22px; } .intro-screen { height:calc(100vh - var(--header-height)); height:calc(100svh - var(--header-height)); min-height:0; padding:0; } .intro-card { height:100%; min-height:0; border:0; border-radius:0; } .intro-copy { top:auto; bottom:38px; transform:none; left:20px; right:20px; } .intro-copy h2 { font-size:42px; } .intro-copy p { font-size:14px; } .intro-badge { right:14px; top:14px; } .video-wrap { height:160px; } .video-copy { left:16px; top:14px; } .video-copy strong { font-size:20px; } .carousel { height:62svh; min-height:340px; } .carousel .slide-content { padding:18px 47px; } .carousel .slide-content h3 { font-size:22px; } .carousel .slide-content .emoji { font-size:30px; } }
+    @media(max-width:600px) { :root { --header-height:68px; } .brand-mark { width:39px; height:39px; } header { padding:10px 14px; } #reportFlow { padding:18px 14px 28px; } h1 { font-size:22px; } .intro-screen,.intro-card { width:100vw; height:100vh; height:100svh; min-height:100svh; } .intro-copy { top:auto; bottom:clamp(48px,10svh,90px); transform:none; left:20px; right:20px; max-width:560px; } .intro-copy h2 { font-size:clamp(38px,10vw,54px); } .intro-copy p { font-size:14px; } .intro-badge { right:14px; top:calc(var(--header-height) + 10px); } .intro-bottom { padding:12px 16px; } .video-wrap { height:160px; } .video-copy { left:16px; top:14px; } .video-copy strong { font-size:20px; } .carousel { height:62svh; min-height:340px; } .carousel .slide-content { padding:18px 47px; } .carousel .slide-content h3 { font-size:22px; } .carousel .slide-content .emoji { font-size:30px; } }
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; } }
   </style>
 </head>
@@ -121,6 +123,7 @@
           <div class="intro-fallback-art" aria-hidden="true"><div class="intro-fallback-core"></div></div>
           <video id="introVideo" autoplay muted loop playsinline preload="auto" aria-label="NagarNetra animated introduction">
           <source src="/intro.mp4" type="video/mp4">
+          <source src="https://raw.githubusercontent.com/omishraprakash17-droidom/Nagar_Netra/main/intro.mp4" type="video/mp4">
           Your browser does not support video playback.
         </video>
         <span class="intro-badge">NagarNetra civic network</span>
@@ -262,6 +265,7 @@ function revealCategories() {
   transitionScreen.setAttribute("aria-hidden", "false");
   setTimeout(() => {
     introScreen.classList.add("hidden");
+    document.body.classList.add("report-active");
     reportFlow.classList.remove("hidden");
     reportFlow.classList.add("reveal");
     transitionScreen.classList.add("leaving");
@@ -289,8 +293,12 @@ $("introToggle").addEventListener("click", () => {
 });
 
 introVideo.addEventListener("play", syncIntroToggle);
+introVideo.addEventListener("playing", () => {
+  document.querySelector(".intro-video").classList.add("has-video");
+});
 introVideo.addEventListener("pause", syncIntroToggle);
 introVideo.addEventListener("error", () => {
+  document.querySelector(".intro-video").classList.remove("has-video");
   introVideo.classList.add("video-unavailable");
   $("introToggle").textContent = "Video unavailable";
 });
