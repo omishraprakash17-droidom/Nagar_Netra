@@ -212,7 +212,7 @@
     <div class="intro-card">
       <div class="intro-video">
           <div class="intro-fallback-art" aria-hidden="true"><div class="intro-fallback-core"></div></div>
-          <video id="introVideo" autoplay muted loop playsinline preload="auto" aria-label="NagarNetra animated introduction">
+          <video id="introVideo" autoplay muted playsinline preload="auto" aria-label="NagarNetra animated street-to-report walkthrough">
           <source src="/intro.mp4" type="video/mp4">
           <source src="https://raw.githubusercontent.com/omishraprakash17-droidom/Nagar_Netra/main/intro.mp4" type="video/mp4">
           Your browser does not support video playback.
@@ -223,8 +223,8 @@
           <h2 id="introTitle">See it. Report it. Improve it.</h2>
           <p>Capture a civic issue, add its location, and prepare a clear report for the right authority.</p>
           <div class="intro-actions">
-            <button id="startReportBtn" type="button">Start a new report&nbsp; →</button>
-            <button id="introToggle" class="intro-toggle" type="button">Pause motion</button>
+            <button id="startReportBtn" type="button">Skip intro · Explore categories&nbsp; →</button>
+            <button id="introToggle" class="intro-toggle" type="button">Pause animation</button>
           </div>
         </div>
       </div>
@@ -233,7 +233,7 @@
   </section>
 
   <section id="transitionScreen" class="transition-screen hidden" aria-hidden="true">
-    <div class="transition-art"><div class="transition-core">🏙️</div><div class="transition-label">Mapping your reporting journey…</div></div>
+    <div class="transition-art"><div class="transition-core">🏙️</div><div class="transition-label">Choose the issue you spotted</div></div>
   </section>
 
   <main id="reportFlow" class="hidden">
@@ -370,13 +370,13 @@ function revealCategories() {
 
 $("startReportBtn").addEventListener("click", revealCategories);
 function syncIntroToggle() {
-  $("introToggle").textContent = introVideo.paused ? "Play motion" : "Pause motion";
+  $("introToggle").textContent = introVideo.paused ? "Play animation" : "Pause animation";
 }
 
 $("introToggle").addEventListener("click", () => {
   if (introVideo.paused) {
     introVideo.play().catch(() => {
-      $("introToggle").textContent = "Play motion";
+      $("introToggle").textContent = "Play animation";
     });
   } else {
     introVideo.pause();
@@ -398,11 +398,15 @@ introVideo.addEventListener("canplay", () => {
   syncIntroToggle();
 });
 
+// When the animated story reaches the phone-to-website transition, reveal
+// the real NagarNetra category carousel from this page (not generated text).
+introVideo.addEventListener("ended", revealCategories);
+
 // Attempt muted autoplay; browsers that block it leave the manual Play control available.
 const introAutoplay = introVideo.play();
 if (introAutoplay && typeof introAutoplay.catch === "function") {
   introAutoplay.catch(() => {
-    $("introToggle").textContent = "Play motion";
+    $("introToggle").textContent = "Play animation";
   });
 }
 function goStep(n) {
