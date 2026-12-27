@@ -254,6 +254,202 @@
       .transition-screen::before { animation-duration:.01ms; clip-path:circle(150% at 50% 50%); }
     }
 
+
+    /* Premium full-screen category atmosphere */
+    body.category-mode {
+      min-height:100svh;
+      background:
+        radial-gradient(circle at 76% 18%, color-mix(in srgb, var(--category-glow) 27%, transparent), transparent 34%),
+        radial-gradient(circle at 14% 86%, color-mix(in srgb, var(--category-glow) 13%, transparent), transparent 38%),
+        linear-gradient(128deg, var(--category-start), var(--category-end));
+      background-attachment:fixed;
+      transition:background 700ms cubic-bezier(.2,.8,.2,1);
+    }
+    body.category-mode::before { opacity:.075; }
+    body.category-mode header {
+      position:relative;
+      background:linear-gradient(180deg,rgba(5,9,17,.34),rgba(5,9,17,.08));
+      border-bottom:1px solid rgba(255,255,255,.12);
+      backdrop-filter:blur(14px);
+    }
+    body.category-mode .brand-mark {
+      background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08));
+      border:1px solid rgba(255,255,255,.3);
+      box-shadow:0 10px 32px rgba(0,0,0,.18), inset 0 1px rgba(255,255,255,.25);
+    }
+    body.category-mode #health {
+      background:rgba(255,255,255,.10);
+      border-color:rgba(255,255,255,.24);
+      color:rgba(255,255,255,.88);
+      backdrop-filter:blur(12px);
+    }
+    body.category-mode #reportFlow {
+      display:flex;
+      flex-direction:column;
+      width:100%;
+      min-height:calc(100svh - var(--header-height));
+      padding:0;
+      background:transparent;
+    }
+    body.category-mode .category-intro {
+      flex:0 0 auto;
+      margin:0;
+      padding:clamp(25px,4vh,48px) clamp(20px,5vw,72px) 8px;
+      text-align:center;
+    }
+    body.category-mode .category-intro .eyebrow {
+      color:rgba(255,255,255,.72);
+      letter-spacing:.24em;
+      font-size:10px;
+    }
+    body.category-mode .category-intro h2 {
+      margin:0;
+      color:#fff;
+      font-size:clamp(28px,4.1vw,48px);
+      line-height:1.05;
+      letter-spacing:-.055em;
+      font-weight:760;
+      text-shadow:0 5px 28px rgba(0,0,0,.15);
+    }
+    body.category-mode .category-intro h2::after { display:none; }
+    body.category-mode .category-intro p:last-child {
+      margin:10px 0 0;
+      color:rgba(255,255,255,.76);
+      font-size:clamp(12px,1.1vw,15px);
+    }
+    body.category-mode .carousel {
+      flex:1 1 auto;
+      width:100%;
+      height:auto;
+      min-height:390px;
+      margin:0;
+      border:0;
+      border-radius:0;
+      background:transparent;
+      box-shadow:none;
+    }
+    body.category-mode .carousel .slide {
+      align-items:center;
+      justify-content:center;
+      padding:24px 20px 50px;
+      background-color:transparent;
+      background-size:cover;
+      text-align:center;
+    }
+    body.category-mode .carousel .slide::before {
+      inset:-8%;
+      opacity:.16;
+      background:
+        radial-gradient(ellipse at 50% 48%,rgba(255,255,255,.18),transparent 46%),
+        repeating-linear-gradient(132deg,transparent 0 54px,rgba(255,255,255,.11) 55px 56px,transparent 57px 108px);
+    }
+    body.category-mode .carousel .slide::after {
+      background:linear-gradient(180deg,rgba(5,10,18,.02),rgba(5,10,18,.12));
+    }
+    body.category-mode .carousel .slide-content {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      width:min(860px,92vw);
+      max-width:860px;
+      padding:16px 24px;
+      text-align:center;
+      margin:auto;
+    }
+    body.category-mode .carousel .slide-content .emoji {
+      display:grid;
+      place-items:center;
+      width:clamp(88px,11vw,132px);
+      height:clamp(88px,11vw,132px);
+      margin:0 auto 24px;
+      border:1px solid rgba(255,255,255,.38);
+      border-radius:34px;
+      background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.08));
+      box-shadow:0 24px 70px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.28);
+      font-size:clamp(46px,6vw,70px);
+      filter:drop-shadow(0 6px 16px rgba(0,0,0,.2));
+      backdrop-filter:blur(16px);
+    }
+    body.category-mode .slide-kicker {
+      margin-bottom:12px;
+      color:rgba(255,255,255,.68);
+      font-size:10px;
+      font-weight:800;
+      letter-spacing:.27em;
+      text-transform:uppercase;
+    }
+    body.category-mode .carousel .slide-content h3 {
+      max-width:900px;
+      margin:0 0 10px;
+      color:#fff;
+      font-size:clamp(36px,6vw,72px);
+      line-height:1;
+      letter-spacing:-.065em;
+      font-weight:790;
+      text-shadow:0 8px 30px rgba(0,0,0,.15);
+    }
+    body.category-mode .carousel .slide-content small {
+      max-width:600px;
+      color:rgba(255,255,255,.79);
+      font-size:clamp(14px,1.45vw,18px);
+      line-height:1.6;
+    }
+    body.category-mode .slide-action {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      margin-top:30px;
+      padding:14px 22px;
+      min-height:50px;
+      border:1px solid rgba(255,255,255,.4);
+      border-radius:999px;
+      color:#fff;
+      background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.09));
+      box-shadow:0 12px 34px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.2);
+      font-size:13px;
+      font-weight:700;
+      letter-spacing:.02em;
+      backdrop-filter:blur(16px);
+    }
+    body.category-mode .slide-action:hover { background:rgba(255,255,255,.28); box-shadow:0 16px 40px rgba(0,0,0,.2); }
+    body.category-mode .carousel .nav-arrow {
+      width:48px;
+      height:48px;
+      border:1px solid rgba(255,255,255,.28);
+      background:rgba(255,255,255,.12);
+      color:#fff;
+      box-shadow:0 10px 28px rgba(0,0,0,.14);
+      backdrop-filter:blur(14px);
+    }
+    body.category-mode .carousel .nav-arrow:hover { background:rgba(255,255,255,.26); }
+    body.category-mode .carousel .dots { bottom:18px; }
+    body.category-mode .carousel .dot { background:rgba(255,255,255,.45); }
+    body.category-mode .carousel .dot.active { background:#fff; }
+    body.category-mode #carouselHint {
+      flex:0 0 auto;
+      margin:0;
+      padding:0 16px 22px;
+      color:rgba(255,255,255,.64);
+      text-align:center;
+      font-size:11px;
+      letter-spacing:.04em;
+    }
+    @media(max-width:600px) {
+      body.category-mode header { padding:10px 14px; }
+      body.category-mode #reportFlow { min-height:calc(100svh - var(--header-height)); }
+      body.category-mode .category-intro { padding:24px 18px 2px; }
+      body.category-mode .category-intro h2 { font-size:clamp(29px,8vw,38px); }
+      body.category-mode .carousel { min-height:calc(100svh - var(--header-height) - 168px); }
+      body.category-mode .carousel .slide { padding:20px 14px 54px; }
+      body.category-mode .carousel .slide-content { width:100%; padding:12px 22px; }
+      body.category-mode .carousel .slide-content .emoji { width:88px; height:88px; margin-bottom:20px; border-radius:26px; font-size:46px; }
+      body.category-mode .carousel .slide-content h3 { font-size:clamp(34px,10vw,48px); }
+      body.category-mode .carousel .slide-content small { font-size:14px; }
+      body.category-mode .slide-action { margin-top:24px; }
+      body.category-mode .carousel .nav-arrow { width:40px; height:40px; }
+      body.category-mode #carouselHint { padding-bottom:14px; }
+    }
+
   </style>
 </head>
 <body class="intro-only">
@@ -452,6 +648,7 @@ function goStep(n) {
   }
   document.querySelectorAll("section[id^='step-']").forEach(s => s.classList.add("hidden"));
   $("step-" + n).classList.remove("hidden");
+  document.body.classList.toggle("category-mode", n === 0 && document.body.classList.contains("report-active"));
   STATE.currentStep = n;
   window.scrollTo({top: 0, behavior: "smooth"});
 }
@@ -485,11 +682,15 @@ function renderCarousel(index) {
     slide.tabIndex = isActive ? 0 : -1;
     if (i === carouselIndex) {
       const data = CATEGORY_DATA[i];
-      slide.style.backgroundImage = `radial-gradient(circle at 80% 18%, ${data.glow}55 0 5%, transparent 29%), linear-gradient(135deg, ${data.colors[0]}, ${data.colors[1]})`;
+      document.body.style.setProperty("--category-start", data.colors[0]);
+      document.body.style.setProperty("--category-end", data.colors[1]);
+      document.body.style.setProperty("--category-glow", data.glow);
+      slide.style.backgroundImage = `radial-gradient(ellipse at 50% 44%, ${data.glow}48 0%, transparent 48%)`;
       slide.setAttribute("aria-label", `${data.title} — ${data.desc}`);
       slide.innerHTML =
         `<div class="slide-content">` +
           `<div class="emoji">${data.emoji}</div>` +
+          `<div class="slide-kicker">CIVIC ISSUE / 0${i + 1} — 06</div>` +
           `<h3>${data.title}</h3>` +
           `<small>${data.desc}</small>` +
           `<button class="slide-action" type="button">Select this category <span aria-hidden="true">&nbsp;→</span></button>` +
