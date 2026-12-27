@@ -52,9 +52,9 @@
     .intro-fallback-art::after { opacity:.55; transform:rotate(18deg) scale(1.2); animation-delay:-3s; }
     .intro-fallback-core { position:absolute; z-index:1; top:50%; left:72%; width:clamp(110px,18vw,210px); aspect-ratio:1; transform:translate(-50%,-50%); border:1px solid rgba(194,231,255,.42); border-radius:38% 62% 54% 46%; box-shadow:0 0 80px rgba(83,167,255,.35),inset 0 0 50px rgba(140,124,255,.24); animation:transitionPulse 2s ease-in-out infinite alternate; }
     .intro-fallback-core::after { content:"✦"; position:absolute; inset:0; display:grid; place-items:center; color:#d8f0ff; font-size:clamp(42px,7vw,80px); text-shadow:0 0 28px #71c7ff; }
-    .intro-video video { position:relative; z-index:1; display:block; width:100%; height:100%; object-fit:cover; opacity:.66; pointer-events:none; }
+    .intro-video video { position:relative; z-index:1; display:block; width:100%; height:100%; object-fit:cover; opacity:.72; pointer-events:none; }
     .intro-video video.video-unavailable { display:none; }
-    .intro-video::after { content:""; position:absolute; z-index:2; inset:0; pointer-events:none; background:linear-gradient(90deg,rgba(3,10,21,.92) 0%,rgba(3,10,21,.48) 52%,rgba(3,10,21,.28) 100%),linear-gradient(0deg,rgba(3,10,21,.86),transparent 48%); }
+    .intro-video::after { content:""; position:absolute; z-index:2; inset:0; pointer-events:none; background:linear-gradient(90deg,rgba(3,10,21,.88) 0%,rgba(3,10,21,.42) 52%,rgba(3,10,21,.20) 100%),linear-gradient(0deg,rgba(3,10,21,.78),transparent 48%); }
     .intro-copy { position:absolute; z-index:3; left:clamp(22px,6vw,64px); top:50%; max-width:520px; transform:translateY(-50%); pointer-events:auto; }
     .intro-copy .eyebrow { color:#a9d8ff; }
     .intro-copy h2 { margin:0 0 14px; font-size:clamp(34px,6vw,66px); line-height:.98; letter-spacing:-.06em; }
@@ -119,8 +119,8 @@
     <div class="intro-card">
       <div class="intro-video">
           <div class="intro-fallback-art" aria-hidden="true"><div class="intro-fallback-core"></div></div>
-          <video id="introVideo" muted loop playsinline preload="none" aria-label="NagarNetra animated introduction">
-          <source src="intro.mp4" type="video/mp4">
+          <video id="introVideo" autoplay muted loop playsinline preload="auto" aria-label="NagarNetra animated introduction">
+          <source src="/intro.mp4" type="video/mp4">
           Your browser does not support video playback.
         </video>
         <span class="intro-badge">NagarNetra civic network</span>
@@ -130,7 +130,7 @@
           <p>Capture a civic issue, add its location, and prepare a clear report for the right authority.</p>
           <div class="intro-actions">
             <button id="startReportBtn" type="button">Start a new report&nbsp; →</button>
-            <button id="introToggle" class="intro-toggle" type="button">Play motion</button>
+            <button id="introToggle" class="intro-toggle" type="button">Pause motion</button>
           </div>
         </div>
       </div>
@@ -274,22 +274,38 @@ function revealCategories() {
 }
 
 $("startReportBtn").addEventListener("click", revealCategories);
+function syncIntroToggle() {
+  $("introToggle").textContent = introVideo.paused ? "Play motion" : "Pause motion";
+}
+
 $("introToggle").addEventListener("click", () => {
   if (introVideo.paused) {
-    introVideo.play().catch(() => {});
-    $("introToggle").textContent = "Pause motion";
+    introVideo.play().catch(() => {
+      $("introToggle").textContent = "Play motion";
+    });
   } else {
     introVideo.pause();
-    $("introToggle").textContent = "Play motion";
   }
 });
+
+introVideo.addEventListener("play", syncIntroToggle);
+introVideo.addEventListener("pause", syncIntroToggle);
 introVideo.addEventListener("error", () => {
   introVideo.classList.add("video-unavailable");
-  $("introToggle").textContent = "Animated preview active";
+  $("introToggle").textContent = "Video unavailable";
 });
 introVideo.addEventListener("canplay", () => {
   introVideo.classList.remove("video-unavailable");
+  syncIntroToggle();
 });
+
+// Attempt muted autoplay; browsers that block it leave the manual Play control available.
+const introAutoplay = introVideo.play();
+if (introAutoplay && typeof introAutoplay.catch === "function") {
+  introAutoplay.catch(() => {
+    $("introToggle").textContent = "Play motion";
+  });
+}
 function goStep(n) {
   if (!Number.isInteger(n) || n < 0 || n > 4) return;
   if (n > STATE.currentStep + 1) return;
