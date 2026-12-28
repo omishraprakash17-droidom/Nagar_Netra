@@ -807,14 +807,21 @@
        Keep only a transparent hit target over the baked-in Report button. */
     body.intro-only .intro-copy { display:none !important; }
     body.intro-only .intro-video-cta {
-      position:absolute; z-index:8; left:5.3%; top:62.8%;
-      width:18.2%; height:7.2%; min-height:42px;
-      padding:0; border:0; border-radius:14px;
+      position:absolute; z-index:8; top:82%; height:10%;
+      min-height:42px; padding:0; border:0; border-radius:14px;
       background:transparent; box-shadow:none; cursor:pointer;
     }
-    body.intro-only .intro-video-cta:hover { transform:none; box-shadow:none; filter:none; }
+    body.intro-only #introStartBtn { left:3.4%; width:17.8%; }
+    body.intro-only #introExploreBtn { left:22.1%; width:14.5%; }
+    body.intro-only .intro-video-cta:hover,
+    body.intro-only .intro-video-cta:focus-visible {
+      transform:none; box-shadow:none; filter:none;
+      outline:2px solid rgba(255,255,255,.8); outline-offset:2px;
+    }
     @media(max-width:760px) {
-      body.intro-only .intro-video-cta { left:6%; top:auto; bottom:13%; width:48%; height:8%; }
+      body.intro-only .intro-video-cta { top:auto; bottom:12%; height:9%; }
+      body.intro-only #introStartBtn { left:5%; width:43%; }
+      body.intro-only #introExploreBtn { left:51%; width:43%; }
     }
     @media(prefers-reduced-motion:reduce) {
       body.intro-only .intro-copy { animation:none; }
@@ -837,7 +844,8 @@
           <source src="https://raw.githubusercontent.com/omishraprakash17-droidom/Nagar_Netra/main/intro.mp4" type="video/mp4">
         </video>
       </div>
-      <button id="introStartBtn" class="intro-video-cta" type="button" aria-label="Start reporting"></button>
+      <button id="introStartBtn" class="intro-video-cta" type="button" aria-label="Report an issue"></button>
+      <button id="introExploreBtn" class="intro-video-cta" type="button" aria-label="Explore platform"></button>
     </div>
   </section>
 
@@ -984,10 +992,14 @@ function revealCategories() {
 }
 
 const introStartButton = $("introStartBtn");
-introStartButton.addEventListener("click", () => {
+const introExploreButton = $("introExploreBtn");
+function enterReportingFlow(event) {
+  event.preventDefault();
   introVideo.pause();
   revealCategories();
-});
+}
+introStartButton.addEventListener("click", enterReportingFlow);
+introExploreButton.addEventListener("click", enterReportingFlow);
 
 // The intro plays once. The end of the video triggers the actual category carousel.
 introVideo.addEventListener("ended", revealCategories);
