@@ -233,28 +233,59 @@
       opacity:0; transform:scale(1.055); filter:blur(9px); pointer-events:none;
     }
     body.report-active header { position:relative; }
+    /* Anime-inspired street-to-phone transition */
     .transition-screen {
       position:fixed; z-index:100; inset:0; display:grid; place-items:center;
-      overflow:hidden; opacity:1; pointer-events:none;
-      background:transparent; transition:opacity .5s ease;
+      overflow:hidden; opacity:1; pointer-events:none; isolation:isolate;
+      background:#08121d; transition:opacity .48s ease;
     }
     .transition-screen::before {
-      content:""; position:absolute; inset:-4%;
-      background:radial-gradient(circle at 50% 50%, rgba(133,190,255,.96) 0%, rgba(55,101,177,.92) 19%, rgba(17,29,54,.99) 49%, #090e16 76%);
-      clip-path:circle(0% at 50% 50%);
-      animation:nagarPortalReveal 1.12s cubic-bezier(.2,.78,.2,1) forwards;
+      content:""; position:absolute; z-index:-2; inset:-18%;
+      background:
+        radial-gradient(ellipse at 50% 48%,rgba(91,190,213,.28),transparent 24%),
+        repeating-linear-gradient(118deg,transparent 0 42px,rgba(184,225,235,.10) 43px 45px,transparent 46px 88px),
+        linear-gradient(135deg,#102c3b 0%,#101a2b 52%,#241d35 100%);
+      transform:scale(.72) rotate(-8deg); opacity:0;
+      animation:streetInkBloom 1.45s cubic-bezier(.18,.72,.18,1) forwards;
     }
-    .transition-wipe { display:none; }
+    .transition-screen::after {
+      content:""; position:absolute; z-index:-1; inset:-30%;
+      background:conic-gradient(from 20deg,transparent 0 23%,rgba(137,222,226,.18) 25%,transparent 31% 58%,rgba(240,190,139,.12) 61%,transparent 68%);
+      filter:blur(16px); opacity:0; animation:animeLightSweep 1.5s ease-out .12s forwards;
+    }
+    .transition-scene { width:min(92vw,760px); display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:clamp(14px,4vw,42px); padding:24px; }
+    .transition-story { color:#e9f7f8; text-align:right; opacity:0; transform:translateX(-24px); animation:storyIn .48s ease .24s forwards; }
+    .transition-story strong { display:block; font-size:clamp(19px,3.2vw,34px); line-height:1.05; letter-spacing:-.045em; }
+    .transition-story span { display:block; margin-top:9px; color:#9bd6d5; font-size:12px; letter-spacing:.16em; text-transform:uppercase; }
+    .transition-phone { position:relative; width:clamp(142px,22vw,190px); aspect-ratio: .51; padding:8px; border:2px solid rgba(224,248,249,.85); border-radius:28px; background:linear-gradient(145deg,#263d4a,#080f18 70%); box-shadow:0 0 0 7px rgba(191,236,236,.08),0 22px 70px rgba(0,0,0,.55),0 0 55px rgba(87,205,211,.24); opacity:0; transform:translateY(45px) rotate(9deg) scale(.82); animation:phoneRise .78s cubic-bezier(.16,.82,.2,1) .18s forwards; }
+    .transition-phone::before { content:""; position:absolute; top:7px; left:50%; width:34%; height:8px; transform:translateX(-50%); border-radius:8px; background:#08121b; z-index:2; }
+    .transition-phone-screen { height:100%; border-radius:20px; overflow:hidden; padding:24px 10px 12px; color:#152a34; background:linear-gradient(155deg,#f1f8f5,#d8e9e5); }
+    .phone-brand { font-size:9px; font-weight:900; letter-spacing:.13em; color:#147a7a; }
+    .phone-photo { height:35%; min-height:68px; margin:10px 0; border-radius:9px; overflow:hidden; position:relative; background:linear-gradient(155deg,#91b9b4 0 35%,#435c59 36% 55%,#b6a27c 56% 68%,#34484a 69%); }
+    .phone-photo::after { content:""; position:absolute; left:8%; right:8%; bottom:14%; height:22%; border-radius:50%; background:rgba(26,39,38,.55); filter:blur(8px); }
+    .phone-line { height:6px; margin:7px 0; border-radius:5px; background:#b6c9c4; }
+    .phone-line.short { width:62%; }
+    .phone-tag { display:inline-block; margin:4px 0 7px; padding:4px 6px; border-radius:5px; background:#c4e8df; color:#11675f; font-size:7px; font-weight:800; }
+    .phone-send { margin-top:8px; padding:7px; text-align:center; border-radius:6px; color:white; background:#168b83; font-size:8px; font-weight:800; letter-spacing:.05em; }
+    .transition-caption { color:#e9f7f8; opacity:0; transform:translateX(24px); animation:storyIn .48s ease .38s forwards; }
+    .transition-caption strong { display:block; font-size:clamp(16px,2.6vw,27px); line-height:1.1; }
+    .transition-caption span { display:block; margin-top:8px; color:#b3c9d0; font-size:12px; line-height:1.5; }
     .transition-screen.leaving { opacity:0; }
-    @keyframes nagarPortalReveal {
-      0% { clip-path:circle(0% at 50% 50%); filter:brightness(1.6); }
-      65% { clip-path:circle(78% at 50% 50%); filter:brightness(1.18); }
-      100% { clip-path:circle(150% at 50% 50%); filter:brightness(1); }
+    @keyframes streetInkBloom { 0% { opacity:0; transform:scale(.72) rotate(-8deg); filter:blur(18px); } 55% { opacity:1; } 100% { opacity:1; transform:scale(1.12) rotate(0); filter:blur(0); } }
+    @keyframes animeLightSweep { 0% { opacity:0; transform:rotate(-18deg) scale(.6); } 45% { opacity:.9; } 100% { opacity:.35; transform:rotate(18deg) scale(1.15); } }
+    @keyframes phoneRise { to { opacity:1; transform:translateY(0) rotate(0) scale(1); } }
+    @keyframes storyIn { to { opacity:1; transform:translateX(0); } }
+    @media(max-width:600px) {
+      body.intro-only #introVideo { object-fit:cover; }
+      .transition-scene { grid-template-columns:1fr; justify-items:center; gap:12px; text-align:center; }
+      .transition-story { text-align:center; }
+      .transition-story span { margin-top:5px; }
+      .transition-phone { width:clamp(118px,31vw,150px); }
+      .transition-caption { max-width:260px; text-align:center; }
     }
-    @media(max-width:600px) { body.intro-only #introVideo { object-fit:cover; } }
     @media(prefers-reduced-motion:reduce) {
-      body.intro-only #introScreen, .transition-screen { transition-duration:.01ms; }
-      .transition-screen::before { animation-duration:.01ms; clip-path:circle(150% at 50% 50%); }
+      body.intro-only #introScreen,.transition-screen { transition-duration:.01ms; }
+      .transition-screen::before,.transition-screen::after,.transition-phone,.transition-story,.transition-caption { animation-duration:.01ms; animation-delay:0ms; opacity:1; transform:none; }
     }
 
 
@@ -837,8 +868,21 @@
     </div>
   </section>
 
-  <section id="transitionScreen" class="transition-screen hidden" aria-hidden="true">
-    <div class="transition-wipe" aria-hidden="true"></div>
+  <section id="transitionScreen" class="transition-screen hidden" aria-hidden="true" aria-label="Opening the NagarNetra reporting app">
+    <div class="transition-scene">
+      <div class="transition-story"><strong>See an issue.<br>Make it visible.</strong><span>Your street, your voice</span></div>
+      <div class="transition-phone" aria-hidden="true">
+        <div class="transition-phone-screen">
+          <div class="phone-brand">NAGAR·NETRA</div>
+          <div class="phone-photo"></div>
+          <div class="phone-tag">NEW CIVIC REPORT</div>
+          <div class="phone-line"></div><div class="phone-line short"></div>
+          <div class="phone-line"></div><div class="phone-line short"></div>
+          <div class="phone-send">CONTINUE →</div>
+        </div>
+      </div>
+      <div class="transition-caption"><strong>From a photo<br>to a report.</strong><span>Choose the issue category and begin your civic report.</span></div>
+    </div>
   </section>
 
   <main id="reportFlow" class="hidden">
@@ -971,12 +1015,12 @@ function revealCategories() {
   window.setTimeout(() => {
     introScreen.classList.add("hidden");
     transitionScreen.classList.add("leaving");
-  }, 850);
+  }, 1150);
 
   window.setTimeout(() => {
     transitionScreen.classList.add("hidden");
     transitionScreen.classList.remove("leaving");
-  }, 1450);
+  }, 1750);
 }
 
 const introStartButton = $("introStartBtn");
