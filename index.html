@@ -91,17 +91,79 @@
     .carousel .slide.active { opacity:1; transform:translateX(0) scale(1); pointer-events:auto; cursor:pointer; }
     .carousel .slide::before { content:""; position:absolute; inset:-20%; opacity:.28; transform:rotate(-8deg); background:repeating-linear-gradient(115deg,transparent 0 28px,rgba(255,255,255,.2) 29px 30px,transparent 31px 62px),repeating-linear-gradient(25deg,transparent 0 46px,rgba(255,255,255,.14) 47px 48px,transparent 49px 94px); }
     .carousel .slide.active::before { animation:networkDrift 5s ease-in-out infinite alternate; }
-    /* Anime artwork is the category-stage backdrop only; individual category cards stay intact. */
+    /* Six distinct anime scenes are cropped from the 3x2 artwork sheet.
+       The active category scene follows the user into every subsequent report step. */
     body.report-active.category-mode #step-0 {
-      position:relative; isolation:isolate;
-      background:
-        linear-gradient(90deg,rgba(4,12,22,.88),rgba(4,12,22,.68)),
-        url('/category-art/category-scenes.webp') center / cover no-repeat;
+      position:relative; isolation:isolate; background:#06111d;
     }
-    body.report-active.category-mode #step-0::before {
-      content:""; position:absolute; inset:0; z-index:-1;
-      background:linear-gradient(180deg,rgba(4,12,22,.18),rgba(4,12,22,.45));
-      pointer-events:none;
+    body.report-active:not(.category-mode)::after {
+      content:""; position:fixed; z-index:0; inset:var(--header-height) 0 0;
+      background-image:linear-gradient(90deg,rgba(3,10,18,.92),rgba(3,10,18,.68) 52%,rgba(3,10,18,.38)),url('/category-art/category-scenes.webp');
+      background-size:100% 100%,300% 200%;
+      background-position:center,var(--scene-position,0% 0%);
+      background-repeat:no-repeat; pointer-events:none; opacity:.96;
+      animation:categorySceneIn .45s ease both;
+    }
+    body.report-active:not(.category-mode) #reportFlow { position:relative; z-index:1; }
+    body.report-active:not(.category-mode) #reportFlow .panel {
+      background:rgba(5,14,24,.82); border:1px solid rgba(171,220,255,.2);
+      backdrop-filter:blur(12px); box-shadow:0 20px 65px rgba(0,0,0,.28);
+    }
+    @keyframes categorySceneIn { from { opacity:.35; transform:scale(1.015); } to { opacity:.96; transform:scale(1); } }
+    body.report-active.category-mode #step-0 .category-intro { display:none; }
+    body.category-mode .carousel { height:calc(100svh - var(--header-height) - 142px); min-height:420px; margin:0; }
+    body.category-mode .carousel .slide {
+      align-items:center; justify-content:flex-start; padding:30px 4.5% 64px;
+      text-align:left; background-size:300% 200%; background-repeat:no-repeat;
+    }
+    body.category-mode .carousel .slide::after {
+      background:linear-gradient(90deg,rgba(3,11,21,.98) 0%,rgba(3,11,21,.90) 27%,rgba(3,11,21,.54) 48%,rgba(3,11,21,.04) 78%);
+    }
+    body.category-mode .carousel .slide::before { display:none; }
+    body.category-mode .carousel .slide-content {
+      display:flex; flex-direction:column; align-items:flex-start;
+      width:min(470px,42vw); max-width:470px; padding:20px 0;
+      margin:0; text-align:left;
+    }
+    body.category-mode .carousel .slide-content .emoji {
+      width:auto; height:auto; margin:0 0 16px; border:0; border-radius:0;
+      background:none; box-shadow:none; font-size:54px; backdrop-filter:none;
+    }
+    body.category-mode .carousel .slide-content h3 {
+      font-size:clamp(36px,4.6vw,64px); letter-spacing:-.045em; line-height:1.04;
+    }
+    body.category-mode .carousel .slide-content small { max-width:430px; font-size:clamp(15px,1.35vw,19px); }
+    body.category-mode .slide-action {
+      margin-top:28px; padding:15px 24px; border:0; border-radius:999px;
+      color:#03131d; background:#10d7e7; font-size:15px; font-weight:800;
+      box-shadow:0 8px 30px rgba(16,215,231,.28); backdrop-filter:none;
+    }
+    body.category-mode .carousel .nav-arrow { top:48%; z-index:4; }
+    body.category-mode .carousel .dots { bottom:18px; z-index:4; }
+    .category-quick-nav {
+      position:relative; z-index:5; display:grid; grid-template-columns:repeat(6,minmax(0,1fr));
+      gap:6px; width:min(92%,1320px); margin:-4px auto 16px; padding:7px;
+      border:1px solid rgba(143,197,230,.2); border-radius:20px;
+      background:rgba(5,17,31,.84); backdrop-filter:blur(18px);
+    }
+    .category-quick-nav button {
+      min-height:76px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:5px; padding:7px 4px; border:1px solid transparent; border-radius:13px;
+      background:transparent; color:#d9e7f5; font-size:12px; font-weight:700; cursor:pointer;
+    }
+    .category-quick-nav button[aria-current="true"] {
+      color:#11dbea; border-color:#11dbea; background:rgba(9,209,225,.12);
+      box-shadow:inset 0 0 20px rgba(9,209,225,.12),0 0 16px rgba(9,209,225,.15);
+    }
+    .category-quick-nav button .quick-icon { font-size:25px; line-height:1; }
+    @media(max-width:700px) {
+      body.category-mode .carousel { height:calc(100svh - var(--header-height) - 180px); min-height:390px; }
+      body.category-mode .carousel .slide { padding:20px 24px 58px; }
+      body.category-mode .carousel .slide-content { width:min(88%,390px); }
+      body.category-mode .carousel .slide-content h3 { font-size:clamp(32px,9vw,46px); }
+      .category-quick-nav { width:96%; gap:2px; padding:4px; border-radius:13px; }
+      .category-quick-nav button { min-height:62px; font-size:9px; padding:4px 1px; }
+      .category-quick-nav button .quick-icon { font-size:19px; }
     }
     .carousel .slide::after { content:""; position:absolute; inset:0; background:linear-gradient(to top,rgba(4,11,22,.95) 0%,rgba(4,11,22,.65) 53%,rgba(4,11,22,.13) 100%); }
     .carousel .slide-content { position:relative; z-index:1; width:min(100%,640px); padding:22px 56px; }
@@ -1088,7 +1150,15 @@ function renderCarousel(index) {
       document.body.style.setProperty("--category-start", data.colors[0]);
       document.body.style.setProperty("--category-end", data.colors[1]);
       document.body.style.setProperty("--category-glow", data.glow);
-      slide.style.backgroundImage = `radial-gradient(ellipse at 50% 44%, ${data.glow}30 0%, transparent 55%)`;
+      const scenePositions = {
+        potholes: "0% 0%", illegal_buildings: "50% 0%", garbage: "100% 0%",
+        hanging_wires: "0% 100%", street_lights: "50% 100%", sanitation: "100% 100%"
+      };
+      const scenePosition = scenePositions[data.cat] || "0% 0%";
+      slide.style.backgroundImage = `linear-gradient(90deg,rgba(3,11,21,.98) 0%,rgba(3,11,21,.88) 30%,rgba(3,11,21,.42) 58%,rgba(3,11,21,.03) 82%),url('/category-art/category-scenes.webp')`;
+      slide.style.backgroundSize = "100% 100%,300% 200%";
+      slide.style.backgroundPosition = `center,${scenePosition}`;
+      slide.style.setProperty("--scene-position", scenePosition);
       slide.setAttribute("aria-label", `${data.title} — ${data.desc}`);
       slide.innerHTML =
         `<div class="slide-content">` +
@@ -1107,12 +1177,31 @@ function renderCarousel(index) {
   dots.querySelectorAll(".dot").forEach((dot, i) => dot.classList.toggle("active", i === carouselIndex));
 }
 
+const quickNav = document.createElement("nav");
+quickNav.className = "category-quick-nav";
+quickNav.setAttribute("aria-label", "Choose a civic issue category");
+const quickIcons = ["🛣️","🏗️","🗑️","🚰","💡","⚡"];
+function updateCategoryQuickNav(activeIndex) {
+  quickNav.querySelectorAll("button").forEach((button, i) => {
+    button.setAttribute("aria-current", String(i === activeIndex));
+  });
+}
+CATEGORY_DATA.forEach((item, i) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.innerHTML = `<span class="quick-icon">${quickIcons[i]}</span><span>${item.title.replace("Suspected ","")}</span>`;
+  button.setAttribute("aria-current", String(i === 0));
+  button.addEventListener("click", () => { renderCarousel(i); updateCategoryQuickNav(i); restartCarousel(); });
+  quickNav.appendChild(button);
+});
+document.getElementById("step-0").appendChild(quickNav);
+
 CATEGORY_DATA.forEach((_, i) => {
   const dot = document.createElement("button");
   dot.type = "button";
   dot.className = "dot" + (i === 0 ? " active" : "");
   dot.setAttribute("aria-label", `Go to category ${i + 1}`);
-  dot.addEventListener("click", () => { renderCarousel(i); restartCarousel(); });
+  dot.addEventListener("click", () => { renderCarousel(i); updateCategoryQuickNav(i); restartCarousel(); });
   dots.appendChild(dot);
 });
 
@@ -1149,7 +1238,13 @@ function selectCategory(index) {
   const data = CATEGORY_DATA[index];
   if (!data) return;
   STATE.category = data.cat;
+  const scenePositions = {
+    potholes: "0% 0%", illegal_buildings: "50% 0%", garbage: "100% 0%",
+    hanging_wires: "0% 100%", street_lights: "50% 100%", sanitation: "100% 100%"
+  };
+  document.body.style.setProperty("--scene-position", scenePositions[data.cat] || "0% 0%");
   renderCarousel(index);
+  updateCategoryQuickNav(index);
   goStep(1);
 }
 
