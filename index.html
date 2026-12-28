@@ -98,11 +98,9 @@
     }
     body.report-active:not(.category-mode)::after {
       content:""; position:fixed; z-index:0; inset:var(--header-height) 0 0;
-      background-image:linear-gradient(90deg,rgba(3,10,18,.92),rgba(3,10,18,.68) 52%,rgba(3,10,18,.38)),url('/category-art/category-scenes.webp');
-      background-size:100% 100%,300% 200%;
-      background-position:center,var(--scene-position,0% 0%);
-      background-repeat:no-repeat; pointer-events:none; opacity:.96;
-      animation:categorySceneIn .45s ease both;
+      background-image:linear-gradient(90deg,rgba(3,10,18,.92),rgba(3,10,18,.68) 52%,rgba(3,10,18,.38)),var(--category-art,url('/category-art/potholes.webp'));
+      background-size:cover; background-position:center; background-repeat:no-repeat;
+      pointer-events:none; opacity:.96; animation:categorySceneIn .45s ease both;
     }
     body.report-active:not(.category-mode) #reportFlow { position:relative; z-index:1; }
     body.report-active:not(.category-mode) #reportFlow .panel {
@@ -1217,15 +1215,19 @@ function renderCarousel(index) {
       document.body.style.setProperty("--category-start", data.colors[0]);
       document.body.style.setProperty("--category-end", data.colors[1]);
       document.body.style.setProperty("--category-glow", data.glow);
-      const scenePositions = {
-        potholes: "0% 0%", illegal_buildings: "50% 0%", garbage: "100% 0%",
-        sanitation: "0% 100%", street_lights: "50% 100%", hanging_wires: "100% 100%"
+      const categoryArt = {
+        potholes: "potholes.webp",
+        illegal_buildings: "illegal_buildings.webp",
+        garbage: "garbage.webp",
+        sanitation: "sanitation.webp",
+        street_lights: "street_lights.webp",
+        hanging_wires: "hanging_wires.webp"
       };
-      const scenePosition = scenePositions[data.cat] || "0% 0%";
-      slide.style.backgroundImage = `linear-gradient(90deg,rgba(3,11,21,.98) 0%,rgba(3,11,21,.88) 30%,rgba(3,11,21,.42) 58%,rgba(3,11,21,.03) 82%),url('/category-art/category-scenes.webp')`;
-      slide.style.backgroundSize = "100% 100%,300% 200%";
-      slide.style.backgroundPosition = `center,${scenePosition}`;
-      slide.style.setProperty("--scene-position", scenePosition);
+      const artUrl = `/category-art/${categoryArt[data.cat] || "potholes.webp"}`;
+      slide.style.backgroundImage = `linear-gradient(90deg,rgba(3,11,21,.98) 0%,rgba(3,11,21,.88) 30%,rgba(3,11,21,.42) 58%,rgba(3,11,21,.03) 82%),url('${artUrl}')`;
+      slide.style.backgroundSize = "cover";
+      slide.style.backgroundPosition = "center";
+      slide.style.setProperty("--category-art", `url('${artUrl}')`);
       slide.setAttribute("aria-label", `${data.title} — ${data.desc}`);
       slide.innerHTML =
         `<div class="slide-content">` +
@@ -1306,11 +1308,15 @@ function selectCategory(index) {
   const data = CATEGORY_DATA[index];
   if (!data) return;
   STATE.category = data.cat;
-  const scenePositions = {
-    potholes: "0% 0%", illegal_buildings: "50% 0%", garbage: "100% 0%",
-    sanitation: "0% 100%", street_lights: "50% 100%", hanging_wires: "100% 100%"
+  const categoryArt = {
+    potholes: "potholes.webp",
+    illegal_buildings: "illegal_buildings.webp",
+    garbage: "garbage.webp",
+    sanitation: "sanitation.webp",
+    street_lights: "street_lights.webp",
+    hanging_wires: "hanging_wires.webp"
   };
-  document.body.style.setProperty("--scene-position", scenePositions[data.cat] || "0% 0%");
+  document.documentElement.style.setProperty("--category-art", `url('/category-art/${categoryArt[data.cat] || "potholes.webp"}')`);
   renderCarousel(index);
   updateCategoryQuickNav(index);
   goStep(1);
