@@ -254,6 +254,19 @@ def home():
     return send_from_directory(BASE_DIR, "index.html")
 
 
+@app.route("/category-art/<path:filename>", methods=["GET"])
+def category_art(filename):
+    """Serve only the six approved anime category background images."""
+    allowed = {"potholes.webp", "illegal_buildings.webp", "sanitation.webp",
+               "garbage.webp", "street_lights.webp", "hanging_wires.webp"}
+    if filename not in allowed:
+        return jsonify({"error": "Category artwork not found."}), 404
+    art_dir = BASE_DIR / "category-art"
+    if not (art_dir / filename).is_file():
+        return jsonify({"error": f"Category artwork {filename} is not installed yet."}), 404
+    return send_from_directory(art_dir, filename, mimetype="image/webp", conditional=True)
+
+
 @app.route("/intro.mp4", methods=["GET"])
 def intro_video():
     """Serve the public intro video without exposing source or model files."""
