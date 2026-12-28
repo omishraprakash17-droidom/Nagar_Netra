@@ -263,6 +263,127 @@ def intro_video():
     return send_from_directory(BASE_DIR, "intro.mp4", mimetype="video/mp4", conditional=True)
 
 
+# fal.ai intro-video generation is deliberately admin-only: public visitors must not
+# be able to trigger paid generations. Configure FAL_KEY and FAL_VIDEO_ADMIN_TOKEN
+# in the Render service environment before using these endpoints.
+FAL_QUEUE_BASE = "https://queue.fal.run"
+FAL_VIDEO_MODEL = os.getenv("FAL_VIDEO_MODEL", "fal-ai/wan/v2.2-5b/text-to-video")
+_fal_video_job = None
+
+
+def _fal_admin_authorized():
+    expected = os.getenv("FAL_VIDEO_ADMIN_TOKEN", "")
+    supplied = request.headers.get("X-Fal-Admin-Token", "")
+    return bool(expected and supplied and hashlib.sha256(supplied.encode()).digest()
+                == hashlib.sha256(expected.encode()).digest())
+
+
+@app.route("/api/fal-video/generate", methods=["POST"])
+def generate_fal_intro_video():
+    """Queue a paid fal.ai text-to-video job; never expose the fal API key."""
+    global _fal_video_job
+    if not _fal_admin_authorized():
+        return jsonify({"error": "Unauthorized. Configure and provide the admin token."}), 401
+    fal_key = os.getenv("FAL_KEY", "").strip()
+    if not fal_key:
+        return jsonify({"error": "FAL_KEY is not configured on the server."}), 503
+    payload = request.get_json(silent=True) or {}
+    prompt = safe_text(payload.get("prompt"), 3000)
+    if not prompt:
+        return jsonify({"error": "A video prompt is required."}), 400
+    if _fal_video_job and _fal_video_job.get("status") in ("IN_QUEUE", "IN_PROGRESS"):
+        return jsonify({"error": "A video generation job is already running.",
+                        "job": _fal_video_job}), 409
+
+    import requests
+    model = os.getenv("FAL_VIDEO_MODEL", FAL_VIDEO_MODEL).strip()
+    video_input = {
+        "prompt": prompt,
+        "negative_prompt": "3D render, photorealistic, text, subtitles, logos, watermark, flicker, distorted buildings",
+        "num_frames": 81,
+        "frames_per_second": 16,
+        "resolution": "720p",
+        "aspect_ratio": "16:9",
+        "video_quality": "high",
+        "video_write_mode": "balanced",
+        "enable_prompt_expansion": True
+    }
+    try:
+        response = requests.post(
+            f"{FAL_QUEUE_BASE}/{model}",
+            headers={"Authorization": f"Key {fal_key}", "Content-Type": "application/json"},
+            json=video_input, timeout=30
+        )
+        response.raise_for_status()
+        job = response.json()
+        _fal_video_job = {
+            "request_id": job.get("request_id"),
+            "status_url": job.get("status_url"),
+            "response_url": job.get("response_url"),
+            "status": "IN_QUEUE",
+            "model": model
+        }
+        return jsonify({"message": "fal.ai video generation queued.",
+                        "job": {"request_id": _fal_video_job["request_id"],
+                                "status": _fal_video_job["status"],
+                                "model": model},
+                        "note": "Generation may consume fal.ai credits."}), 202
+    except requests.RequestException as exc:
+        app.logger.exception("fal.ai job submission failed")
+        return jsonify({"error": f"Could not submit fal.ai job: {exc}"}), 502
+
+
+@app.route("/api/fal-video/status", methods=["GET"])
+def fal_intro_video_status():
+    """Check the current job and publish its MP4 only after successful completion."""
+    global _fal_video_job
+    if not _fal_admin_authorized():
+        return jsonify({"error": "Unauthorized. Configure and provide the admin token."}), 401
+    if not _fal_video_job:
+        return jsonify({"status": "NO_JOB", "message": "No fal.ai video job has been submitted."})
+    if _fal_video_job.get("status") in ("COMPLETED", "FAILED"):
+        return jsonify({"job": _fal_video_job})
+    import requests
+    fal_key = os.getenv("FAL_KEY", "").strip()
+    try:
+        response = requests.get(
+            _fal_video_job["status_url"],
+            headers={"Authorization": f"Key {fal_key}"},
+            params={"logs": "1"}, timeout=20
+        )
+        response.raise_for_status()
+        state = response.json()
+        status = state.get("status", "UNKNOWN")
+        _fal_video_job["status"] = status
+        if status == "COMPLETED":
+            result_response = requests.get(
+                _fal_video_job["response_url"],
+                headers={"Authorization": f"Key {fal_key}"}, timeout=30
+            )
+            result_response.raise_for_status()
+            result = result_response.json()
+            video_url = (result.get("video") or {}).get("url")
+            if not video_url:
+                raise ValueError("fal.ai completed without returning a video URL.")
+            video_response = requests.get(video_url, timeout=90)
+            video_response.raise_for_status()
+            temporary_path = BASE_DIR / "intro.generated.mp4"
+            temporary_path.write_bytes(video_response.content)
+            if temporary_path.stat().st_size < 100_000:
+                temporary_path.unlink(missing_ok=True)
+                raise ValueError("Generated video file is unexpectedly small.")
+            destination = BASE_DIR / "intro.mp4"
+            os.replace(temporary_path, destination)
+            _fal_video_job["published"] = True
+            _fal_video_job["video_bytes"] = destination.stat().st_size
+        elif status in ("FAILED", "CANCELLED"):
+            _fal_video_job["error"] = state.get("error", "fal.ai generation failed.")
+        return jsonify({"job": _fal_video_job})
+    except (requests.RequestException, ValueError) as exc:
+        app.logger.exception("fal.ai job status or video publishing failed")
+        return jsonify({"error": str(exc), "job": _fal_video_job}), 502
+
+
 @app.route("/api/health", methods=["GET"])
 def health():
     return jsonify({
