@@ -904,7 +904,74 @@
       body.intro-only .intro-copy { animation:none; }
     }
 
-  </style>
+  
+/* Final category-carousel art direction overrides */
+body.report-active.category-mode #step-0 { background:#06111d !important; }
+body.category-mode .category-intro { display:none !important; }
+body.category-mode .carousel {
+  height:calc(100svh - var(--header-height) - 142px) !important;
+  min-height:420px !important; margin:0 !important;
+}
+body.category-mode .carousel .slide {
+  align-items:center !important; justify-content:flex-start !important;
+  padding:30px 4.5% 64px !important; text-align:left !important;
+  background-size:100% 100%,300% 200% !important; background-repeat:no-repeat !important;
+}
+body.category-mode .carousel .slide::after {
+  background:linear-gradient(90deg,rgba(3,11,21,.98) 0%,rgba(3,11,21,.90) 27%,rgba(3,11,21,.54) 48%,rgba(3,11,21,.04) 78%) !important;
+}
+body.category-mode .carousel .slide::before { display:none !important; }
+body.category-mode .carousel .slide-content {
+  display:flex !important; flex-direction:column !important; align-items:flex-start !important;
+  width:min(470px,42vw) !important; max-width:470px !important;
+  padding:20px 0 !important; margin:0 !important; text-align:left !important;
+}
+body.category-mode .carousel .slide-content .emoji {
+  width:auto !important; height:auto !important; margin:0 0 16px !important;
+  border:0 !important; border-radius:0 !important; background:none !important;
+  box-shadow:none !important; font-size:54px !important; backdrop-filter:none !important;
+}
+body.category-mode .carousel .slide-content h3 {
+  font-size:clamp(36px,4.6vw,64px) !important; letter-spacing:-.045em !important; line-height:1.04 !important;
+}
+body.category-mode .carousel .slide-content small { max-width:430px !important; font-size:clamp(15px,1.35vw,19px) !important; }
+body.category-mode .slide-action {
+  margin-top:28px !important; padding:15px 24px !important; border:0 !important;
+  border-radius:999px !important; color:#03131d !important; background:#10d7e7 !important;
+  font-size:15px !important; font-weight:800 !important; box-shadow:0 8px 30px rgba(16,215,231,.28) !important;
+}
+body.category-mode .carousel .nav-arrow { top:48% !important; z-index:4 !important; }
+body.category-mode .carousel .dots { bottom:18px !important; z-index:4 !important; }
+.category-quick-nav {
+  position:relative !important; z-index:5 !important; display:grid !important;
+  grid-template-columns:repeat(6,minmax(0,1fr)) !important; gap:6px !important;
+  width:min(92%,1320px) !important; margin:-4px auto 16px !important; padding:7px !important;
+  border:1px solid rgba(143,197,230,.2) !important; border-radius:20px !important;
+  background:rgba(5,17,31,.84) !important; backdrop-filter:blur(18px) !important;
+}
+.category-quick-nav button {
+  min-height:76px !important; display:flex !important; flex-direction:column !important;
+  align-items:center !important; justify-content:center !important; gap:5px !important;
+  padding:7px 4px !important; border:1px solid transparent !important; border-radius:13px !important;
+  background:transparent !important; color:#d9e7f5 !important; font-size:12px !important;
+  font-weight:700 !important; cursor:pointer !important;
+}
+.category-quick-nav button[aria-current="true"] {
+  color:#11dbea !important; border-color:#11dbea !important; background:rgba(9,209,225,.12) !important;
+  box-shadow:inset 0 0 20px rgba(9,209,225,.12),0 0 16px rgba(9,209,225,.15) !important;
+}
+.category-quick-nav button .quick-icon { font-size:25px !important; line-height:1 !important; }
+@media(max-width:700px) {
+  body.category-mode .carousel { height:calc(100svh - var(--header-height) - 180px) !important; min-height:390px !important; }
+  body.category-mode .carousel .slide { padding:20px 24px 58px !important; }
+  body.category-mode .carousel .slide-content { width:min(88%,390px) !important; }
+  body.category-mode .carousel .slide-content h3 { font-size:clamp(32px,9vw,46px) !important; }
+  .category-quick-nav { width:96% !important; gap:2px !important; padding:4px !important; border-radius:13px !important; }
+  .category-quick-nav button { min-height:62px !important; font-size:9px !important; padding:4px 1px !important; }
+  .category-quick-nav button .quick-icon { font-size:19px !important; }
+}
+
+</style>
 </head>
 <body class="intro-only">
 <div class="wrap">
@@ -1175,6 +1242,7 @@ function renderCarousel(index) {
     }
   });
   dots.querySelectorAll(".dot").forEach((dot, i) => dot.classList.toggle("active", i === carouselIndex));
+  if (typeof updateCategoryQuickNav === "function") updateCategoryQuickNav(carouselIndex);
 }
 
 const quickNav = document.createElement("nav");
