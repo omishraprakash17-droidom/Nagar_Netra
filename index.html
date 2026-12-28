@@ -87,25 +87,22 @@
     .video-copy span { display:block; margin-top:5px; color:#d5e4f8; font-size:13px; }
     .video-hint { position:absolute; left:20px; bottom:14px; z-index:1; color:#d7e5f7; font-size:11px; background:rgba(0,0,0,.42); border:1px solid rgba(255,255,255,.14); padding:5px 9px; border-radius:999px; }
     .carousel { position:relative; width:100%; height:min(66svh,620px); min-height:360px; border-radius:0; overflow:hidden; border:0; margin-bottom:10px; background:#0b1020; box-shadow:none; isolation:isolate; }
-    .carousel .slide { position:absolute; inset:0; display:flex; align-items:flex-end; padding-bottom:36px; background-size:cover; background-position:center; opacity:0; transform:translateX(54px) scale(.985); pointer-events:none; transition:opacity .24s ease,transform .3s cubic-bezier(.2,.8,.2,1); }
+    .carousel .slide { position:absolute; inset:0; display:flex; align-items:flex-end; padding-bottom:36px; background-size:cover; background-position:center; opacity:0; transform:translateX(54px) scale(.985); pointer-events:none; transition:opacity .2s ease,transform .26s cubic-bezier(.2,.8,.2,1); }
     .carousel .slide.active { opacity:1; transform:translateX(0) scale(1); pointer-events:auto; cursor:pointer; }
     .carousel .slide::before { content:""; position:absolute; inset:-20%; opacity:.28; transform:rotate(-8deg); background:repeating-linear-gradient(115deg,transparent 0 28px,rgba(255,255,255,.2) 29px 30px,transparent 31px 62px),repeating-linear-gradient(25deg,transparent 0 46px,rgba(255,255,255,.14) 47px 48px,transparent 49px 94px); }
     .carousel .slide.active::before { animation:networkDrift 5s ease-in-out infinite alternate; }
-    /* One anime scene follows the selected issue through every reporting step. */
-    body.report-active:not(.category-mode) { background:#07111b; }
-    body.report-active:not(.category-mode)::after {
-      content:""; position:fixed; z-index:0; inset:var(--header-height) 0 0;
-      background-image:linear-gradient(90deg,rgba(3,10,18,.94) 0%,rgba(3,10,18,.78) 48%,rgba(3,10,18,.42) 100%),var(--category-art);
-      background-size:cover; background-position:center; opacity:.92; pointer-events:none;
-      animation:categorySceneIn .55s ease both;
+    /* Anime artwork is the category-stage backdrop only; individual category cards stay intact. */
+    body.report-active.category-mode #step-0 {
+      position:relative; isolation:isolate;
+      background:
+        linear-gradient(90deg,rgba(4,12,22,.88),rgba(4,12,22,.68)),
+        url('/category-art/category-scenes.webp') center / cover no-repeat;
     }
-    body.report-active #reportFlow { position:relative; z-index:1; }
-    body.report-active #reportFlow > section:not(.hidden) > .panel {
-      background:rgba(5,14,24,.78); border:1px solid rgba(171,220,255,.2);
-      backdrop-filter:blur(12px); box-shadow:0 20px 65px rgba(0,0,0,.28);
+    body.report-active.category-mode #step-0::before {
+      content:""; position:absolute; inset:0; z-index:-1;
+      background:linear-gradient(180deg,rgba(4,12,22,.18),rgba(4,12,22,.45));
+      pointer-events:none;
     }
-    body.report-active #step-1 > .panel { background:transparent; border:0; box-shadow:none; backdrop-filter:none; }
-    @keyframes categorySceneIn { from { opacity:.25; transform:scale(1.025); } to { opacity:.92; transform:scale(1); } }
     .carousel .slide::after { content:""; position:absolute; inset:0; background:linear-gradient(to top,rgba(4,11,22,.95) 0%,rgba(4,11,22,.65) 53%,rgba(4,11,22,.13) 100%); }
     .carousel .slide-content { position:relative; z-index:1; width:min(100%,640px); padding:22px 56px; }
     .carousel .slide { background-repeat:no-repeat; }
@@ -921,10 +918,6 @@
         <p>Model confidence: <strong id="resConf"></strong></p>
         <p id="predictionDetail" class="muted"></p>
         <div id="manualReview" class="review-warning hidden" role="alert"></div>
-        <div id="mismatchChoice" class="result hidden" role="group" aria-label="AI category suggestion">
-          <p id="mismatchText"></p>
-          <div class="row"><button id="acceptAiCategory" type="button">Yes, use AI suggestion</button><button id="keepChosenCategory" class="secondary" type="button">No, keep my category</button></div>
-        </div>
       </div>
       <div class="row" style="margin-top:16px"><button class="secondary" data-nav="1">Back</button><button id="toReview" data-nav="3" disabled>Continue to review</button></div>
     </div>
@@ -1013,21 +1006,6 @@ function revealCategories() {
   }, 1450);
 }
 
-$("acceptAiCategory").addEventListener("click", () => {
-  const predicted = STATE.aiData?.predicted_category;
-  if (!CATEGORY_DATA.some(item => item.cat === predicted)) return;
-  STATE.category = predicted;
-  applyCategoryScene(predicted);
-  $("resCategory").textContent = predicted.replaceAll("_", " ").toUpperCase();
-  $("mismatchChoice").classList.add("hidden");
-  $("predictionDetail").textContent = `Category updated to ${predicted.replaceAll("_", " ")}. The matching scene and report details are now active.`;
-  $("toReview").disabled = false;
-});
-$("keepChosenCategory").addEventListener("click", () => {
-  $("mismatchChoice").classList.add("hidden");
-  $("predictionDetail").textContent = `You chose to keep ${STATE.category.replaceAll("_", " ")}. Please make sure the photo matches this issue.`;
-  $("toReview").disabled = false;
-});
 const introStartButton = $("introStartBtn");
 const introExploreButton = $("introExploreBtn");
 function enterReportingFlow(event) {
@@ -1074,7 +1052,6 @@ function goStep(n) {
   document.querySelectorAll("section[id^='step-']").forEach(s => s.classList.add("hidden"));
   $("step-" + n).classList.remove("hidden");
   document.body.classList.toggle("category-mode", n === 0 && document.body.classList.contains("report-active"));
-  if (STATE.category) applyCategoryScene(STATE.category);
   STATE.currentStep = n;
   window.scrollTo({top: 0, behavior: "smooth"});
 }
@@ -1090,7 +1067,7 @@ const CATEGORY_DATA = [
   { cat: "hanging_wires", title: "Hanging wires", emoji: "⚡", desc: "Loose, tangled or dangerously low overhead cables.", art: "hanging_wires", colors: ["#191a4d", "#4b57bf"], glow: "#aab4ff" }
 ];
 
-const CAROUSEL_INTERVAL_MS = 3000;
+const CAROUSEL_INTERVAL_MS = 2400;
 let carouselIndex = 0;
 let carouselTimer = null;
 let carouselPaused = false;
@@ -1111,7 +1088,7 @@ function renderCarousel(index) {
       document.body.style.setProperty("--category-start", data.colors[0]);
       document.body.style.setProperty("--category-end", data.colors[1]);
       document.body.style.setProperty("--category-glow", data.glow);
-      slide.style.backgroundImage = `linear-gradient(0deg,rgba(3,10,18,.88),rgba(3,10,18,.08) 70%),url('/category-art/${data.art}.webp')`;
+      slide.style.backgroundImage = `radial-gradient(ellipse at 50% 44%, ${data.glow}30 0%, transparent 55%)`;
       slide.setAttribute("aria-label", `${data.title} — ${data.desc}`);
       slide.innerHTML =
         `<div class="slide-content">` +
@@ -1168,17 +1145,10 @@ document.querySelectorAll("#categoryCarousel .slide").forEach(slide => {
   });
 });
 
-function applyCategoryScene(category) {
-  const data = CATEGORY_DATA.find(item => item.cat === category);
-  if (!data) return;
-  document.documentElement.style.setProperty("--category-art", `url('/category-art/${data.art}.webp')`);
-  document.body.dataset.activeCategory = data.cat;
-}
 function selectCategory(index) {
   const data = CATEGORY_DATA[index];
   if (!data) return;
   STATE.category = data.cat;
-  applyCategoryScene(data.cat);
   renderCarousel(index);
   goStep(1);
 }
@@ -1303,22 +1273,12 @@ async function handleImage(file) {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Analysis failed");
     STATE.aiData = data;
-    $("resCategory").textContent = data.predicted_category.replaceAll("_", " ").toUpperCase();
+    $("resCategory").textContent = data.category.replaceAll("_", " ").toUpperCase();
     $("resConf").textContent = `${data.confidence}%`;
-    $("predictionDetail").textContent = data.category_mismatch
-      ? "Your photo appears to show a different issue. Review the AI suggestion below before continuing."
-      : data.needs_review
-        ? `The image is uncertain. The model's suggestion is ${data.predicted_category.replaceAll("_", " ")}; please check it carefully.`
-        : "Please visually verify the AI result before continuing.";
-    const mismatchChoice = $("mismatchChoice");
-    if (data.category_mismatch) {
-      $("mismatchText").textContent = data.mismatch_message || `This looks like ${data.predicted_category.replaceAll("_", " ")}, not ${data.selected_category.replaceAll("_", " ")}. Switch the report to the AI suggestion?`;
-      mismatchChoice.classList.remove("hidden");
-      $("toReview").disabled = true;
-    } else {
-      mismatchChoice.classList.add("hidden");
-      $("toReview").disabled = false;
-    }
+    $("predictionDetail").textContent = data.needs_review
+      ? `Top AI suggestion: ${data.predicted_category.replaceAll("_", " ")}. The selected category from step 1 is retained for manual review.`
+      : `AI prediction: ${data.predicted_category.replaceAll("_", " ")}. Please visually verify before submitting.`;
+    $("toReview").disabled = false;
     const warning = $("manualReview");
     if (data.needs_review) {
       warning.textContent = data.review_message;
