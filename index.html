@@ -1219,7 +1219,7 @@ function renderCarousel(index) {
       document.body.style.setProperty("--category-glow", data.glow);
       const scenePositions = {
         potholes: "0% 0%", illegal_buildings: "50% 0%", garbage: "100% 0%",
-        hanging_wires: "0% 100%", street_lights: "50% 100%", sanitation: "100% 100%"
+        sanitation: "0% 100%", street_lights: "50% 100%", hanging_wires: "100% 100%"
       };
       const scenePosition = scenePositions[data.cat] || "0% 0%";
       slide.style.backgroundImage = `linear-gradient(90deg,rgba(3,11,21,.98) 0%,rgba(3,11,21,.88) 30%,rgba(3,11,21,.42) 58%,rgba(3,11,21,.03) 82%),url('/category-art/category-scenes.webp')`;
@@ -1308,7 +1308,7 @@ function selectCategory(index) {
   STATE.category = data.cat;
   const scenePositions = {
     potholes: "0% 0%", illegal_buildings: "50% 0%", garbage: "100% 0%",
-    hanging_wires: "0% 100%", street_lights: "50% 100%", sanitation: "100% 100%"
+    sanitation: "0% 100%", street_lights: "50% 100%", hanging_wires: "100% 100%"
   };
   document.body.style.setProperty("--scene-position", scenePositions[data.cat] || "0% 0%");
   renderCarousel(index);
