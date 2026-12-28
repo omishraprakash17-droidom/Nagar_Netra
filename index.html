@@ -803,6 +803,19 @@
       .intro-copy .intro-primary { min-height:48px; padding:0 17px; }
       .intro-copy .intro-note { font-size:10px; }
     }
+    /* The intro video already contains its own typography and CTA artwork.
+       Keep only a transparent hit target over the baked-in Report button. */
+    body.intro-only .intro-copy { display:none !important; }
+    body.intro-only .intro-video-cta {
+      position:absolute; z-index:8; left:5.3%; top:62.8%;
+      width:18.2%; height:7.2%; min-height:42px;
+      padding:0; border:0; border-radius:14px;
+      background:transparent; box-shadow:none; cursor:pointer;
+    }
+    body.intro-only .intro-video-cta:hover { transform:none; box-shadow:none; filter:none; }
+    @media(max-width:760px) {
+      body.intro-only .intro-video-cta { left:6%; top:auto; bottom:13%; width:48%; height:8%; }
+    }
     @media(prefers-reduced-motion:reduce) {
       body.intro-only .intro-copy { animation:none; }
     }
@@ -824,15 +837,7 @@
           <source src="https://raw.githubusercontent.com/omishraprakash17-droidom/Nagar_Netra/main/intro.mp4" type="video/mp4">
         </video>
       </div>
-      <div class="intro-copy" aria-label="NagarNetra introduction">
-        <p class="intro-kicker">Civic reporting, reimagined</p>
-        <h2 class="intro-title">Better streets<br><span>begin with</span><br>one report.</h2>
-        <p class="intro-description">Spot a civic issue? Turn what you see on your street into a clear report that can reach the right public authority. Your neighbourhood deserves to be heard.</p>
-        <div class="intro-actions">
-          <button class="intro-primary" id="introStartBtn" type="button">Start reporting <span aria-hidden="true">→</span></button>
-          <span class="intro-note">Watch the story · continues automatically</span>
-        </div>
-      </div>
+      <button id="introStartBtn" class="intro-video-cta" type="button" aria-label="Start reporting"></button>
     </div>
   </section>
 
