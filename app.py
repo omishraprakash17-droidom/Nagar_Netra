@@ -269,6 +269,11 @@ def category_art(filename):
     return send_from_directory(art_dir, filename, mimetype="image/webp", conditional=True)
 
 
+@app.route("/categories.mp4", methods=["GET"])
+def categories_video():
+    return send_from_directory(BASE_DIR, "categories.mp4", mimetype="video/mp4", conditional=True)
+
+
 @app.route("/intro.mp4", methods=["GET"])
 def intro_video():
     """Serve the public intro video without exposing source or model files."""
